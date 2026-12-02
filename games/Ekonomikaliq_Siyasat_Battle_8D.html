@@ -795,7 +795,7 @@ function posOf(i){var c=document.getElementById("c"+i);if(!c)return null;var r=c
 function ring(x,y,c){if(still)return;var e=document.createElement("div");e.className="ring8";e.style.cssText="left:"+x+"px;top:"+y+"px;--rc:"+c;document.body.appendChild(e);setTimeout(function(){e.remove()},850)}
 function flash(c){if(still)return;var e=document.createElement("div");e.className="flash8";e.style.setProperty("--fc",c);document.body.appendChild(e);setTimeout(function(){e.remove()},500)}
 /* hújim/emlew dawısı qorǵan turǵan tárepten esitiledi */
-var oh=hurt;window.hurt=hurt=function(i,d,raw){var p=posOf(i);if(p){lockX=p.n;lockT=performance.now()+900}var r=oh(i,d,raw);if(p&&r>0){ring(p.x,p.y,"#ff6b6b");setTimeout(function(){ring(p.x,p.y,"#ffb36b")},120);flash("#ff2244");warpKick(14)}return r};
+var oh=hurt;window.hurt=hurt=function(i,d,raw){var p=posOf(i);if(p){lockX=p.n;lockT=performance.now()+900}var r=oh(i,d,raw);if(p&&r>0){ring(p.x,p.y,"#ff6b6b");setTimeout(function(){ring(p.x,p.y,"#ffb36b")},120);warpKick(6)}return r};
 var oe=heal;window.heal=heal=function(i,a){var p=posOf(i);if(p){lockX=p.n;lockT=performance.now()+900;ring(p.x,p.y,"#7dffb8")}return oe(i,a)};
 var ob=banner;window.banner=banner=function(t,c){ob(t,c);warpKick(8);sfx("whoosh")};
 var oo=overlay;window.overlay=overlay=function(h,c){var was=$("ov").classList.contains("on");oo(h,c);if(!was)sfx("whoosh")};
@@ -902,9 +902,9 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 #vfx{position:fixed;inset:0;pointer-events:none;z-index:96}
 .castle.crack{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 0 L92 40 L110 70 L85 110 L105 150 L90 200 M92 40 L60 55 M110 70 L150 85 M85 110 L40 130 M105 150 L160 170' stroke='rgba(0,0,0,.55)' stroke-width='3' fill='none'/%3E%3C/svg%3E");background-size:cover}
 .castle.hit{animation:hit3 .7s cubic-bezier(.3,1.6,.4,1)!important}
-@keyframes hit3{10%{transform:translate(-14px,6px) rotate(-3deg) scale(.94);filter:brightness(2.4) saturate(2)}25%{transform:translate(12px,-6px) rotate(2.5deg)}45%{transform:translate(-8px,3px) rotate(-1.5deg);filter:brightness(1.3)}70%{transform:translate(4px,-2px)}}
+@keyframes hit3{15%{transform:translateX(-6px);filter:brightness(1.4)}35%{transform:translateX(5px)}60%{transform:translateX(-2px)}}
 body.shake main{animation:big8 .7s!important}
-@keyframes big8{10%{transform:translate(-22px,10px) rotate(-1.2deg) scale(1.03)}25%{transform:translate(20px,-12px) rotate(1deg)}40%{transform:translate(-14px,8px)}60%{transform:translate(9px,-5px)}80%{transform:translate(-4px,2px)}}
+@keyframes big8{20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,1px)}}
 .dmg8{position:fixed;z-index:99;pointer-events:none;font:800 64px Unbounded,sans-serif;color:#fff;-webkit-text-stroke:3px #b3001b;text-shadow:0 0 30px #ff2a2a,0 8px 0 #5a0010;animation:dmg8 1.4s cubic-bezier(.2,1.5,.3,1) forwards;transform:translate(-50%,-50%)}
 @keyframes dmg8{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-12deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(4deg)}70%{opacity:1;transform:translate(-50%,-110%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-180%) scale(.8)}}
 .vign8{position:fixed;inset:0;pointer-events:none;z-index:95;box-shadow:inset 0 0 220px 60px var(--vc);animation:fl8 .9s ease-out forwards}
@@ -968,25 +968,18 @@ function bigNum(x,y,t,col){var e=document.createElement("div");e.className="dmg8
 /* ---- oyın funkciyalarına baylaw ---- */
 var inStrike=-1;
 var _hu=hurt;window.hurt=hurt=function(i,d,raw){var p=pos(i),r=_hu(i,d,raw)||0;
- if(p&&r>0){var s=Math.min(1.8,.6+r/400);EXPLODE(p.x,p.y,s);bigNum(p.x,p.y-30,"-"+r);vign("rgba(255,30,30,.55)");tone(38,1.2,"sine",.6,0,20);noise(1.6,.5,250,.1);
-  var c=document.getElementById("c"+i);if(c&&T[i].h<HP*.5)c.classList.add("crack");if(c&&T[i].h<=0)setTimeout(function(){EXPLODE(p.x,p.y,2.2);bigNum(p.x,p.y,"QULADI!","#ff3355")},300)}
+ if(p&&r>0){light(p.x,p.y,"255,90,90",300);shock(p.x,p.y,"255,120,120",180);vign("rgba(255,30,30,.25)")}
  return r};
 /* strike: aldın snaryad ushadı, keyin soqqı */
-var _sk=strike;window.strike=strike=function(i,b){var A=pos(act),B=pos(i);if(!A||!B)return _sk(i,b);mode="wait";
- tone(300,.9,"sawtooth",.12,0,60);noise(.9,.3,1800);missile(A,B,function(){_sk(i,b)})};
-var _he=heal;window.heal=heal=function(i,a){var p=pos(i);if(p)heallight(p.x,p.y);var c=document.getElementById("c"+i);var r=_he(i,a);if(c&&T[i].h>=HP*.5)c.classList.remove("crack");return r};
+
+var _he=heal;window.heal=heal=function(i,a){var p=pos(i);if(p)heallight(p.x,p.y);return _he(i,a)};
 var _sf=SFX.ok;SFX.ok=function(){_sf();goldrain();light(innerWidth/2,innerHeight/2,"255,215,120",700);vign("rgba(255,210,100,.45)")};
-var _sb=SFX.bad;SFX.bad=function(){_sb();document.body.classList.add("glitch8");vign("rgba(255,0,60,.5)");setTimeout(function(){document.body.classList.remove("glitch8")},460)};
+var _sb=SFX.bad;SFX.bad=function(){_sb();vign("rgba(255,0,60,.22)")};
 var _st=storm;window.storm=storm=function(){_st();bolt();setTimeout(bolt,450);setTimeout(bolt,1100)};
 /* realistik salyut */
 window.firework=firework=function(x,y){var C=["255,93,115","61,220,151","90,176,255","181,140,255","232,194,122"],c=C[Math.floor(Math.random()*5)],sx=x,sy=innerHeight;
  var steps=0,iv=setInterval(function(){steps++;var t=steps/30,cy=sy+(y-sy)*t;add({k:"k",x:sx+R(-2,2),y:cy,vx:R(-.5,.5),vy:R(1,3),l:0,m:20,c:"255,220,160"});if(steps>=30){clearInterval(iv);
   light(x,y,c,450);for(var i=0;i<140;i++){var a=R(0,6.28),v=R(2,9);add({k:"t",x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:R(70,110),c:c})}shock(x,y,c,180);sfx("boom")}},16)};
-/* qulaǵan/jaralanǵan qorǵanlardan úzliksiz tútin hám ot */
-setInterval(function(){T.forEach(function(t,i){var p=pos(i);if(!p)return;var c=document.getElementById("c"+i),r=c.getBoundingClientRect();
- if(t.h<HP*.35){add({k:"s",x:R(r.left+20,r.right-20),y:r.top+10,vx:R(-.3,.3),vy:R(-1.6,-.8),r:R(10,20),l:0,m:110,sh:40});if(t.h>0||Math.random()<.5)add({k:"f",x:R(r.left+30,r.right-30),y:r.top+14,vx:R(-.3,.3),vy:R(-1.4,-.6),r:R(8,16),l:0,m:R(20,34)})}})},140);
-/* kirisiw: kinematografiyalıq partlaw */
-var _in=intro;window.intro=intro=function(s,cb){setTimeout(function(){EXPLODE(innerWidth/2,innerHeight/2,2);goldrain()},250);return _in(s,cb)};
 var _fi=finale;window.finale=finale=function(){_fi();goldrain();setTimeout(goldrain,1500)};
 })();
 </script>
