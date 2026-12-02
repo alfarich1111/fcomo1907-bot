@@ -973,14 +973,65 @@ var _hu=hurt;window.hurt=hurt=function(i,d,raw){var p=pos(i),r=_hu(i,d,raw)||0;
 /* strike: aldın snaryad ushadı, keyin soqqı */
 
 var _he=heal;window.heal=heal=function(i,a){var p=pos(i);if(p)heallight(p.x,p.y);return _he(i,a)};
-var _sf=SFX.ok;SFX.ok=function(){_sf();goldrain();light(innerWidth/2,innerHeight/2,"255,215,120",700);vign("rgba(255,210,100,.45)")};
+var _sf=SFX.ok;SFX.ok=function(){_sf();light(innerWidth/2,innerHeight/2,"255,215,120",700);vign("rgba(255,210,100,.45)")};
 var _sb=SFX.bad;SFX.bad=function(){_sb();vign("rgba(255,0,60,.22)")};
 var _st=storm;window.storm=storm=function(){_st();bolt();setTimeout(bolt,450);setTimeout(bolt,1100)};
 /* realistik salyut */
 window.firework=firework=function(x,y){var C=["255,93,115","61,220,151","90,176,255","181,140,255","232,194,122"],c=C[Math.floor(Math.random()*5)],sx=x,sy=innerHeight;
  var steps=0,iv=setInterval(function(){steps++;var t=steps/30,cy=sy+(y-sy)*t;add({k:"k",x:sx+R(-2,2),y:cy,vx:R(-.5,.5),vy:R(1,3),l:0,m:20,c:"255,220,160"});if(steps>=30){clearInterval(iv);
   light(x,y,c,450);for(var i=0;i<140;i++){var a=R(0,6.28),v=R(2,9);add({k:"t",x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:R(70,110),c:c})}shock(x,y,c,180);sfx("boom")}},16)};
-var _fi=finale;window.finale=finale=function(){_fi();goldrain();setTimeout(goldrain,1500)};
+var _fi=finale;
+})();
+</script>
+
+<style>
+/* ===== Salmaqlı, professional animaciyalar ===== */
+/* soraw meńzewleri: blur arqalı birim-birim kóriniw */
+.stage .clues li{animation:clueIn .7s cubic-bezier(.2,.8,.2,1) both}
+.stage .clues li:last-child{animation-delay:.15s}
+@keyframes clueIn{from{opacity:0;filter:blur(8px);transform:translateX(-24px)}to{opacity:1;filter:none;transform:none}}
+/* stage ústinen jaqtılıq ótiwi */
+.stage::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,240,200,.14) 50%,transparent 65%);background-size:300% 100%;background-position:150% 0;opacity:0}
+.stage.sweep::after{animation:sweep 1.1s ease-out}
+@keyframes sweep{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
+/* raund almasıwı: gorizontal altın sızıq */
+.wipe8{position:fixed;left:0;right:0;top:50%;height:2px;z-index:94;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold),#fff,var(--gold),transparent);box-shadow:0 0 24px var(--gold);animation:wipe8 .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes wipe8{0%{transform:scaleX(0);opacity:1}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) scaleY(60);opacity:0}}
+/* hújim alǵan qorǵan: qızıl shegara sızıǵı aylanıp ótedi */
+.castle .edge8{position:absolute;inset:-1px;border-radius:16px;pointer-events:none;padding:2px;background:conic-gradient(from var(--a8,0deg),transparent 0 70%,var(--ec) 85%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:edge8 .9s linear forwards}
+@property --a8{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes edge8{from{--a8:0deg;opacity:1}to{--a8:360deg;opacity:0}}
+.castle .hp.bump{animation:hpb8 .6s cubic-bezier(.2,1.4,.3,1)}
+@keyframes hpb8{30%{transform:scale(1.12);text-shadow:0 0 24px var(--c)}}
+/* gezektegi komanda: tınısh dem alıw jaqtılıǵı */
+.castle.on{animation:breath 2.6s ease-in-out infinite}
+@keyframes breath{50%{box-shadow:0 18px 60px -10px var(--c),0 0 0 1px var(--c)}}
+/* bannerler: kinodaǵı sıyaqlı keń ashılıw */
+.bn{animation:bn9 2.2s cubic-bezier(.2,.8,.2,1) both!important;letter-spacing:.04em}
+@keyframes bn9{0%{opacity:0;letter-spacing:.6em;filter:blur(12px)}20%{opacity:1;letter-spacing:.08em;filter:none}80%{opacity:1;letter-spacing:.04em}100%{opacity:0;filter:blur(6px);transform:translate(-50%,-50%) scale(1.04)}}
+</style>
+<script>
+(function(){
+if(still)return;
+var V=document.getElementById("vfx"),g=V.getContext("2d");
+function pos(i){var c=document.getElementById("c"+i);if(!c)return null;var r=c.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+/* hújim: hújimshiden nıshanǵa jińishke energiya nurı */
+function beam(a,b,col,done){var t0=performance.now(),D=520;(function f(n){var k=Math.min(1,(n-t0)/D);
+ g.save();g.globalCompositeOperation="lighter";
+ var hx=a.x+(b.x-a.x)*k,hy=a.y+(b.y-a.y)*k,tk=Math.max(0,k-.35),tx=a.x+(b.x-a.x)*tk,ty=a.y+(b.y-a.y)*tk;
+ var gr=g.createLinearGradient(tx,ty,hx,hy);gr.addColorStop(0,"rgba("+col+",0)");gr.addColorStop(1,"rgba("+col+",.95)");
+ g.strokeStyle=gr;g.lineWidth=3;g.shadowColor="rgba("+col+",1)";g.shadowBlur=18;g.beginPath();g.moveTo(tx,ty);g.lineTo(hx,hy);g.stroke();
+ g.fillStyle="#fff";g.beginPath();g.arc(hx,hy,3.5,0,7);g.fill();g.restore();
+ if(k<1)requestAnimationFrame(function(n){g.clearRect(0,0,innerWidth,innerHeight);f(n)});else{g.clearRect(0,0,innerWidth,innerHeight);done()}})(t0)}
+var _sk=strike;window.strike=strike=function(i,b){var A=pos(act),B=pos(i);if(!A||!B)return _sk(i,b);mode="wait";tone(880,.5,"sine",.05,0,220);beam(A,B,b?"255,80,110":"232,194,122",function(){_sk(i,b)})};
+function edge(i,c){var el=document.getElementById("c"+i);if(!el)return;var e=document.createElement("div");e.className="edge8";e.style.setProperty("--ec",c);el.appendChild(e);setTimeout(function(){e.remove()},950)}
+var _h=hurt;window.hurt=hurt=function(i,d,raw){var r=_h(i,d,raw);if(r>0)edge(i,"#ff5d73");return r};
+var _he=heal;window.heal=heal=function(i,a){edge(i,"#7dffb8");return _he(i,a)};
+/* konfetti hám teńge jawınınıń ornına: az, tınısh altın ushqınlar */
+window.burst=burst=function(n,x,y){if(!n)return;x=x||innerWidth/2;y=y||innerHeight/3;for(var i=0;i<Math.min(18,n/3);i++)P.push({x:x+(Math.random()-.5)*160,y:y+(Math.random()-.5)*60,vx:(Math.random()-.5)*1.2,vy:-Math.random()*2-1,r:2,c:"#e8c27a",l:50+Math.random()*30});if(!run)loop()};
+var _ok=SFX.ok;SFX.ok=function(){_ok();var s=document.getElementById("stage");s.classList.remove("sweep");void s.offsetWidth;s.classList.add("sweep")};
+/* raund almasıwı */
+var _nr=nextRound;window.nextRound=nextRound=function(){var w=document.createElement("div");w.className="wipe8";document.body.appendChild(w);setTimeout(function(){w.remove()},950);return _nr.apply(this,arguments)};
 })();
 </script>
 
