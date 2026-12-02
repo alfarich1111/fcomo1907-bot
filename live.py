@@ -35,13 +35,15 @@ STANDINGS = "https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings"
 LEAGUE_RU = {"ita.1": "Серия А", "uefa.champions": "Лига чемпионов", "ita.coppa_italia": "Кубок Италии"}
 WEEKDAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 
-# Premium emoji from the channel's own posts. No face stickers (the owner's rule): the goal is a plain ⚽️.
+# Premium emoji the channel's admins use in their own live posts (Como 3:0 Juventus, 30 Nov 2026).
 E = {
-    "goal": "", "out": "5210952531676504517", "in": "5427009714745517609",
+    "goal": "5226789390356874988", "assist": "5228736900327576469", "out": "5210952531676504517",
+    "in": "5427009714745517609", "yellow": "5458519746607588765", "red": "5456596481727278619",
     "flash": "5456140674028019486", "live": "5411225014148014586", "eyes": "5424885441100782420",
     "bullet": "5220069935497097998",
 }
-FALLBACK = {"goal": "⚽️", "out": "❌", "in": "✅", "flash": "⚡️", "live": "🔴", "eyes": "👀", "bullet": "🔹"}
+FALLBACK = {"goal": "⚽️", "assist": "🎯", "out": "❌", "in": "✅", "yellow": "🟨", "red": "🟥", "flash": "⚡️",
+            "live": "🔴", "eyes": "👀", "bullet": "🔹"}
 
 TEAMS = {k: v for k, v in json.loads((DATA / "teams_ru.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
 NAMES = {k: v for k, v in json.loads((DATA / "names_ru.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
@@ -146,7 +148,8 @@ class Match:
     def footer(self, score=None):
         # Running score from the goals posted so far, so replays and lagging feeds stay consistent.
         h, a = score or self.state.get("score") or self.score
-        return f"@FComo1907 | {self.logo(self.home, True)} {h}:{a} {self.logo(self.away, False)}"
+        # The admins' style: only the crests and the score.
+        return f"{self.logo(self.home, True)} {h}:{a} {self.logo(self.away, False)}"
 
     def score_from_text(self, text):
         hn, an = re.escape(self.home["team"]["displayName"]), re.escape(self.away["team"]["displayName"])
@@ -165,7 +168,7 @@ def lineup_msg(m):
             return None
         names = ", ".join(name_ru(p["athlete"]["displayName"]) for p in starters)
         formation = f" ({r['formation']})" if r.get("formation") else ""
-        return f"{em('flash')} <b>Стартовый состав «Комо»{formation}</b>\n\n{names}\n\n{m.footer()}"
+        return f"<b>Стартовый состав «Комо»{formation}</b>\n\n{names}"
     return None
 
 
@@ -180,7 +183,7 @@ def event_msgs(m, events):
         mn = minute(ev)
         if typ == "kickoff":
             m.state["score"] = [0, 0]
-            msgs.append(f"<b>1’ | Матч начался</b>\n\n{m.footer()}")
+            msgs.append(f"<b>Матч начался!</b>\n\n{m.footer()}")
         elif "goal" in typ or typ == "penalty---scored":
             prev = m.state.get("score") or [0, 0]
             sc = m.score_from_text(ev.get("text")) or m.score
@@ -194,36 +197,45 @@ def event_msgs(m, events):
             else:
                 como_scored = como != own if team_id else False
             pen = " с пенальти" if "penalty" in typ else ""
+            full = name_ru(people[0], full=True) if people else ""
             if como_scored:
-                body = f"<b>{mn} | Гол! {scorer}!</b>" if not own else f"<b>{mn} | Автогол! Мы забиваем!</b>"
-                if pen:
-                    body += f"\n\nРеализует пенальти"
+                # Like the admins: a shout first, then the minute line with the score.
+                n = m.state.setdefault("tally", {}).get(full, 0) + 1
+                if not own:
+                    m.state["tally"][full] = n
+                shout = ("ГООООЛ! АВТОГОЛ!" if own else f"ГООООООЛ! {full.upper()}!" if n == 1 else
+                         f"ГОООЛ! ДУБЛЬ! {full.upper()}!" if n == 2 else f"ХЕТ-ТРИК! {full.upper()}!!!")
+                if pen and not own:
+                    shout += "\n\nС пенальти!"
+                msgs.append(f"<b>{shout}</b>")
+                # The admins' line: "64’ | ⚽️ Дувикас" and "🎯 Пас" for the assist.
+                body = f"<b>{mn} | {em('goal')} {'Автогол' if own else scorer}</b>"
                 if assist:
-                    body += f"\n\n{em('bullet')} Ассист — {assist}"
+                    body += f"\n{em('assist')} {name_ru(people[1])}"
             else:
-                body = f"<b>{mn} | Пропускаем…</b>\n\n" + (f"Автогол — {scorer}" if own else f"Гол{pen} — {scorer}")
+                body = f"<b>{mn} | Пропускаем…</b>\n\n" + (f"Автогол — {full}" if own else f"Гол{pen} — {full}")
             ch, ca = (sc[0], sc[1]) if m.como_home else (sc[1], sc[0])
             if ch < ca:
                 m.state["trailed"] = True
             poster_name = name_ru(people[0], full=como and not own) if people else ""
             m.state["goals"].append({"min": mn, "who": (f"Автогол ({scorer})" if own else poster_name + (" (пен.)" if pen else "")),
                                      "como": como_scored})
-            msgs.append(f"{em('goal') if como_scored else ''} {body}\n\n{m.footer(sc)}".strip())
+            msgs.append(f"{body}\n\n{m.footer(sc)}")
         elif typ == "substitution" and como and len(people) >= 2:
             subs.setdefault(mn, []).append((name_ru(people[0], full=True), name_ru(people[1], full=True)))
         elif typ == "yellow-card" and como and people:
-            msgs.append(f"🟨 <b>{mn} | Жёлтая карточка</b>\n\n{name_ru(people[0], full=True)}\n\n{m.footer()}")
+            msgs.append(f"<b>{mn} | {em('yellow')} {name_ru(people[0])}</b>\n\n{m.footer()}")
         elif typ in ("red-card", "yellow-red-card") and people:
             who = name_ru(people[0], full=True)
-            team = "у нас" if como else f"у {team_ru(team_id)['name']}"
-            msgs.append(f"🟥 <b>{mn} | Удаление {team}!</b>\n\n{who}\n\n{m.footer()}")
+            team = "у нас" if como else "у соперника"
+            msgs.append(f"<b>{mn} | {em('red')} Удаление {team}!</b>\n\n{who}\n\n{m.footer()}")
         elif typ == "penalty---missed" and people:
             who = name_ru(people[0], full=True)
             msgs.append(f"<b>{mn} | {'Не забиваем' if como else 'Соперник не забивает'} пенальти!</b>\n\n{who}\n\n{m.footer()}")
         elif typ == "halftime":
-            msgs.append(f"<b>Перерыв</b>\n\n{m.footer()}")
+            msgs.append(f"<b>Перерыв!</b>\n\n{m.footer()}")
         elif typ == "start-2nd-half":
-            msgs.append(f"<b>46’ | Второй тайм начался</b>\n\n{m.footer()}")
+            msgs.append(f"<b>Второй тайм начался.</b>\n\n{m.footer()}")
     for mn, pairs in subs.items():
         n = len(pairs)
         title = "Замена" if n == 1 else f"{['', '', 'Две', 'Три', 'Четыре', 'Пять'][min(n, 5)]} замены"
@@ -337,49 +349,62 @@ def result_post(m, dry):
     opp = team_ru(m.opp["team"]["id"], m.opp["team"]["displayName"])
     win, draw = ch > ca, ch == ca
     local = m.kickoff.astimezone(MSK)
-    meta_path = WORK / f"match_{m.id}.json"   # written by the match-day task: player cutouts etc.
+    meta_path = WORK / f"match_{m.id}.json"   # written by the match-day task
     meta = json.loads(meta_path.read_text(encoding="utf-8-sig")) if meta_path.exists() else remote_meta(m.id)
-    img = meta.get("result_img") or meta.get("como_img") or ""
-    if img.startswith("http"):
-        # The cloud match-day task stores the photo URL; cut the player out here.
-        try:
-            out = WORK / f"como_{m.id}.png"
-            poster.cutout(img, out)
-            meta["como_img"], meta["result_img"] = str(out), ""
-        except Exception as e:
-            print("cutout failed:", e, flush=True)
-            meta["como_img"] = meta["result_img"] = ""
+    # The owner's result poster (sample: Como 3:0 Juventus): a photo of our players on top, the score below.
+    # A fresh photo of THIS match if ESPN has one within two minutes, else the match-day task's photo, else stock.
+    photo, deadline = "", time.time() + (0 if dry else 120)
+    while True:
+        photo = match_photo(m)
+        if photo or time.time() > deadline:
+            break
+        time.sleep(30)
+    img = meta.get("result_photo") or meta.get("como_img") or ""
+    photo = photo or (img if img.startswith("http") else "") or str(HERE / "assets" / "como_team.jpg")
+    print("result photo:", photo, flush=True)
     home_t, away_t = m.home["team"], m.away["team"]
-    form = recent_form(m.id)
     spec = {
-        "weekday": WEEKDAYS[local.weekday()], "date": local.strftime("%d.%m.%Y"), "kicker": kicker(m, True, meta),
+        "theme": "comophoto", "lang": "ru", "league": m.league, "kicker": kicker(m, True, meta),
         "home": team_ru(home_t["id"], home_t["displayName"])["name"],
         "away": team_ru(away_t["id"], away_t["displayName"])["name"],
         "home_logo": f"https://a.espncdn.com/i/teamlogos/soccer/500/{home_t['id']}.png",
         "away_logo": f"https://a.espncdn.com/i/teamlogos/soccer/500/{away_t['id']}.png",
         "score": f"{m.score[0]}:{m.score[1]}",
         "winner": "" if draw else ("home" if (m.score[0] > m.score[1]) else "away"),
-        "right_img": meta.get("result_img") or meta.get("como_img") or default_como_img(),
-        "k2": ("Победа дома" if m.como_home else "Победа в гостях") if win else ("Ничья" if draw else "Поражение"),
-        "hl1": ("Камбэк" if m.state.get("trailed") else "Победа") if win else ("Ничья" if draw else "Поражение"),
-        "hl2": f"над {opp['with']}" if win else (f"с {opp['with']}" if draw else f"в матче с {opp['with']}"),
-        "goals": m.state["goals"], "table": table_text(m.league), "series": series_text(form),
-        "form": "".join(form[-5:]),
+        "photo": photo, "photo_pos": meta.get("result_photo_pos", ""),
+        "goals": m.state["goals"],
     }
-    if win and m.state.get("trailed"):
-        spec["k2"] = "Волевая победа"
     spec_path = WORK / f"result_{m.id}.json"
     spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
     png = WORK / f"result_{m.id}.png"
     poster.render("result", spec_path, png)
 
-    head = ("Победа!" if not m.state.get("trailed") else "Волевая победа!") if win else ("Ничья" if draw else "Поражение")
-    line = (f"«Комо» обыгрывает {opp['vs']} со счётом {ch}:{ca}" if win else
-            f"Ничья {ch}:{ca} в матче с {opp['vs']}" if draw else
-            f"«Комо» уступает в матче с {opp['vs']} — {ch}:{ca}")
+    # opp['vs'] is the instrumental form ("над «Ювентусом»").
+    win_word = "Волевая победа" if m.state.get("trailed") else "Победа"
+    line = (f"{win_word} над {opp['vs']} — {ch}:{ca}!" if win else
+            f"Ничья {ch}:{ca} с {opp['vs']}" if draw else
+            f"Поражение в матче с {opp['vs']} — {ch}:{ca}")
     goals = "\n".join(f"{em('goal') if g['como'] else '▫️'} {g['min']} — {g['who']}" for g in m.state["goals"])
-    caption = f"{em('flash')} <b>{head}</b>\n\n{line}\n\n{goals}\n\n{m.footer()}".replace("\n\n\n\n", "\n\n")
+    caption = f"<b>Матч завершён.</b>\n\n{line}\n\n{goals}\n\n{m.footer()}".replace("\n\n\n\n", "\n\n")
     return caption, png
+
+
+def match_photo(m):
+    """ESPN's recap photo of THIS match, only if the caption names a Como player and no opponent player."""
+    try:
+        ours, theirs = set(), set()
+        for r in m.data.get("rosters") or []:
+            names = {(p.get("athlete") or {}).get("lastName", "") for p in r.get("roster", [])} - {""}
+            (ours if str(r.get("team", {}).get("id")) == COMO_ID else theirs).update(names)
+        summary = get_json(API.format(league=m.league, event=m.id))
+        for im in (summary.get("article") or {}).get("images", []):
+            cap = im.get("caption") or ""
+            if ((im.get("width") or 0) >= 1000 and im.get("url", "").startswith("https://a.espncdn.com/photo/")
+                    and any(n in cap for n in ours) and not any(n in cap for n in theirs)):
+                return im["url"]
+    except Exception as e:
+        print("espn photo:", e, flush=True)
+    return ""
 
 
 # ---------- runner ----------
@@ -449,7 +474,8 @@ async def run(event_id, league, dry):
         if dry:
             print("match not finished yet; --dry only replays finished matches")
             return
-        time.sleep(20 if m.status.get("state") == "in" else 60)
+        # As fast as ESPN allows: the admins want every event in the channel right away.
+        time.sleep(8 if m.status.get("state") == "in" else 30)
 
 
 def main():
