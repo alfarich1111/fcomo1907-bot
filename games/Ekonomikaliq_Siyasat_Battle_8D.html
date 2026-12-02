@@ -837,5 +837,66 @@ var CL=["#ffffff","#e8c27a","#9ad0ff","#b58cff"];
 })();
 </script>
 
+<style>
+/* ===== Soraw úlkeyiwi ===== */
+#zbg{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,rgba(9,14,34,.55),rgba(5,8,20,.88));z-index:39;pointer-events:none;opacity:0;transition:opacity .45s}
+body.zq #zbg{opacity:1}
+.stage.zoom{position:fixed;left:50%;top:50%;width:min(1180px,94vw);max-width:none;max-height:92vh;overflow:auto;z-index:40;transform:translate(-50%,-50%);font-size:1.32em;background:rgba(20,27,58,.92);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 40px 120px -20px rgba(232,194,122,.45);animation:zin .55s cubic-bezier(.2,1.25,.3,1) both!important}
+.stage.zoom .msg,.stage.zoom .clues li{font-size:1.15em;line-height:1.45}
+.stage.zoom .who{font-size:1.25em}
+.stage.unzoom{animation:zout .45s cubic-bezier(.4,0,.2,1) both!important}
+@keyframes zin{from{opacity:.3;transform:translate(-50%,-50%) perspective(900px) rotateX(18deg) scale(.55)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes zout{from{transform:scale(1.25);opacity:.6}to{transform:none;opacity:1}}
+/* ===== Statistika ===== */
+.st8{width:100%;border-collapse:collapse;margin:16px 0 6px;font-size:14px}
+.st8 th,.st8 td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--bd)}
+.st8 th{color:var(--mute);font-weight:700;font-size:12px}
+.st8 td:first-child,.st8 th:first-child{text-align:left}
+.st8 tr{animation:rise2 .5s both}
+.st8 .bl{font:800 18px Unbounded,sans-serif;color:var(--gold)}
+.aw8{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.aw8 div{background:var(--glass);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;animation:rise2 .5s both}
+.aw8 small{display:block;color:var(--mute);font-size:12px}
+.aw8 b{font-size:15px}
+.ov.end8 .card{max-width:min(1100px,96vw)}
+</style>
+<div id="zbg"></div>
+<script>
+(function(){
+/* ---------- STATISTIKA ---------- */
+var t0=Date.now(),ST=T.map(function(){return{ok:0,bad:0,dealt:0,taken:0,healed:0,hits:0,best:0,bet:0,betray:0,qok:0}}),Q8={duel:0,quick:0},striker=-1;
+var _tt=toTarget;window.toTarget=toTarget=function(){if(act>=0&&ST[act]){ST[act].ok++;if(bet>1&&act===cur)ST[act].bet++}return _tt()};
+var _w=wrong;window.wrong=wrong=function(){if(cur>=0)ST[cur].bad++;return _w()};
+var _nr=nextRound;window.nextRound=nextRound=function(){var r=_nr.apply(this,arguments);if(mode==="clue"||mode==="bet")Q8.duel++;return r};
+var _q=quick;window.quick=quick=function(y){Q8.quick++;T.forEach(function(t,i){ST[i].qn=(ST[i].qn||0)+1});return _q(y)};
+var _st=strike;window.strike=strike=function(i,b){striker=act;if(b&&ST[act])ST[act].betray++;try{return _st(i,b)}finally{striker=-1}};
+var _h=hurt;window.hurt=hurt=function(i,d,raw){var r=_h(i,d,raw)||0;ST[i].taken+=r;if(striker>=0&&striker!==i&&r>0){var s=ST[striker];s.dealt+=r;s.hits++;if(r>s.best)s.best=r}return r};
+var _he=heal;window.heal=heal=function(i,a){var b=T[i].h;var r=_he(i,a);ST[i].healed+=T[i].h-b;return r};
+var _f=flt;window.flt=flt=function(i,s,c){if(mode==="quick"&&/^(⭐|🕯)/.test(s)){ST[i].ok++;ST[i].qok++}return _f(i,s,c)};
+var _fin=finale;window.finale=finale=function(){
+ _fin();
+ /* shaqmaq sorawlarında qáte = qatnasqan − tapqan */
+ ST.forEach(function(s){s.bad+=Math.max(0,(s.qn||0)-s.qok);s.qn=s.qok=0});
+ var rows=T.map(function(t,i){var s=ST[i],tot=s.ok+s.bad;return{i:i,s:s,acc:tot?Math.round(s.ok*100/tot):0,ball:s.ok*100+s.dealt+t.h}}).sort(function(a,b){return b.ball-a.ball});
+ var h='<table class="st8"><tr><th>Komanda</th><th>Ball</th><th>✅ Dúrıs</th><th>❌ Qáte</th><th>🎯 Dállik</th><th>⚔️ Hújim</th><th>💥 Bergen soqqı</th><th>🩸 Alǵan soqqı</th><th>💚 Emlew</th><th>⭐</th><th>❤️ HP</th></tr>';
+ rows.forEach(function(r,k){var s=r.s;h+='<tr style="animation-delay:'+(.4+k*.15)+'s"><td><b style="color:var(--t'+r.i+')">'+(k===0?"🏆 ":"")+nm(r.i)+'</b></td><td class="bl">'+r.ball+"</td><td>"+s.ok+"</td><td>"+s.bad+"</td><td>"+r.acc+"%</td><td>"+s.hits+"</td><td>"+s.dealt+"</td><td>"+s.taken+"</td><td>"+s.healed+"</td><td>"+T[r.i].st+"</td><td>"+T[r.i].h+"</td></tr>"});
+ h+="</table><p style=\"color:var(--mute);font-size:12px;margin:0\">Ball = dúrıs juwap × 100 + bergen soqqı + aqırǵı HP</p>";
+ function top(f){var b=-1,v=-1;T.forEach(function(t,i){var x=f(ST[i],i);if(x>v){v=x;b=i}});return v>0?[b,v]:null}
+ var aw=[["🎯 Eń dál",top(function(s){var n=s.ok+s.bad;return n?Math.round(s.ok*100/n):0}),"%"],["✅ Eń kóp tapqan",top(function(s){return s.ok})," juwap"],["💥 Eń kúshli hújimshi",top(function(s){return s.dealt})," soqqı"],["⚡ Eń úlken soqqı",top(function(s){return s.best})," HP"],["🛡️ Eń kóp shıdaǵan",top(function(s){return s.taken})," soqqı alǵan"],["💚 Eń kóp emlengen",top(function(s){return s.healed})," HP"],["🗡️ Satqın",top(function(s){return s.betray})," ret"]];
+ var m=Math.round((Date.now()-t0)/60000),z='<div class="aw8">';
+ aw.forEach(function(a,k){if(a[1])z+='<div style="animation-delay:'+(1+k*.1)+'s"><small>'+a[0]+'</small><b style="color:var(--t'+a[1][0]+')">'+nm(a[1][0])+"</b> · "+a[1][1]+a[2]+"</div>"});
+ z+='<div><small>⏱️ Oyın waqtı</small><b>'+m+' minut</b></div><div><small>❓ Sorawlar</small><b>'+Q8.duel+" duel · "+Q8.quick+" ulıwma · 1 final</b></div></div>";
+ var ol=$("card").querySelector("ol.rank");ol.insertAdjacentHTML("afterend",'<div class="meta" style="margin-top:18px">📊 Ulıwma statistika</div>'+h+z);
+ $("ov").classList.add("end8");
+};
+/* ---------- SORAW ÚLKEYIWI ---------- */
+var sg=$("stage");function zoomOn(){if(!sg.classList.contains("zoom")){sg.classList.remove("unzoom");sg.classList.add("zoom");document.body.classList.add("zq");sfx("whoosh")}}
+function zoomOff(){if(sg.classList.contains("zoom")){sg.classList.remove("zoom");document.body.classList.remove("zq");void sg.offsetWidth;sg.classList.add("unzoom");setTimeout(function(){sg.classList.remove("unzoom")},500)}}
+var _sg=stage;window.stage=stage=function(h){_sg(h);if(sg.querySelector(".clues")||mode==="quick")zoomOn();else zoomOff()};
+/* shaqmaq sorawında juwap ashılǵannan soń orınǵa qaytadı */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#rv");if(b&&sg.classList.contains("zoom"))setTimeout(zoomOff,1600)});
+})();
+</script>
+
 </body>
 </html>
