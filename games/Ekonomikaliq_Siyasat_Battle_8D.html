@@ -1035,5 +1035,62 @@ var _nr=nextRound;window.nextRound=nextRound=function(){var w=document.createEle
 })();
 </script>
 
+<style>
+/* Qarashay belgisi: telefonda kishi, tómengi shep múyeshte */
+@media (max-width:760px){#by{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:12px!important;transform:scale(.55)!important;transform-origin:left bottom!important;opacity:.85;z-index:55;margin:0!important}}
+/* ===== Durıs juwap: úlken ekranda kórsetiw ===== */
+#rev8{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at center,rgba(14,20,44,.86),rgba(4,6,16,.96));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer}
+#rev8.on{display:flex;animation:rvBg .5s ease-out both}
+#rev8.out{animation:rvOut .55s ease-in forwards}
+@keyframes rvBg{from{opacity:0}}
+@keyframes rvOut{to{opacity:0;transform:scale(1.03)}}
+#rev8 .bx{position:relative;text-align:center;max-width:min(1100px,94vw)}
+#rev8 .lb{font:700 clamp(12px,1.6vw,16px) Manrope,sans-serif;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);opacity:0;animation:rvUp .7s .15s cubic-bezier(.2,.8,.2,1) forwards}
+#rev8 .ln{height:1px;margin:18px auto;width:min(520px,70vw);background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);animation:rvLine .9s .3s cubic-bezier(.7,0,.2,1) forwards}
+#rev8 .ln.b2{animation-delay:.55s}
+#rev8 .an{font:800 clamp(34px,7vw,92px) Unbounded,sans-serif;line-height:1.1;letter-spacing:-.01em;color:#fff;text-shadow:0 0 40px rgba(232,194,122,.35)}
+#rev8 .an span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(30px);animation:rvW .8s cubic-bezier(.2,.8,.2,1) forwards}
+#rev8 .an .gd{background:linear-gradient(100deg,#fff4d6,var(--gold),#fff4d6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rvW .8s cubic-bezier(.2,.8,.2,1) forwards,shim 3s linear 1s infinite}
+#rev8 .tm{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+#rev8 .tm b{padding:8px 18px;border-radius:99px;border:1px solid var(--c);color:var(--c);font:700 clamp(14px,1.8vw,18px) Manrope,sans-serif;background:rgba(255,255,255,.04);opacity:0;animation:rvUp .6s cubic-bezier(.2,.8,.2,1) forwards}
+#rev8 .tm b.no{border-color:var(--bd);color:var(--mute)}
+#rev8 .hn{margin-top:22px;color:var(--mute);font-size:13px;opacity:0;animation:rvUp .6s 1.6s forwards}
+#rev8 .bar{position:absolute;left:50%;bottom:-38px;width:160px;height:2px;margin-left:-80px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+#rev8 .bar i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:rvT var(--dur) linear forwards}
+#rev8 .halo{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;background:radial-gradient(circle,rgba(232,194,122,.16),transparent 65%);animation:halo 4s ease-in-out infinite;pointer-events:none}
+@keyframes halo{50%{transform:scale(1.12);opacity:.7}}
+@keyframes rvUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes rvLine{to{transform:scaleX(1)}}
+@keyframes rvW{to{opacity:1;filter:none;transform:none}}
+@keyframes rvT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+</style>
+<div id="rev8"></div>
+<script>
+(function(){
+/* reńli konfetti tolıq óshirildi */
+window.burst=burst=function(){};
+var R=document.getElementById("rev8"),tmr=null,after=null;
+function hide(){if(!R.classList.contains("on"))return;clearTimeout(tmr);R.classList.add("out");setTimeout(function(){R.className="";R.innerHTML="";var f=after;after=null;f&&f()},550)}
+R.onclick=hide;addEventListener("keydown",function(e){if(R.classList.contains("on")&&(e.key==="Escape"||e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopImmediatePropagation();hide()}},true);
+window.REVEAL=function(label,answer,teams,cb){
+ var w=String(answer).split(/\s+/),h='<div class="halo"></div><div class="bx"><div class="lb">'+label+'</div><div class="ln"></div><div class="an">';
+ w.forEach(function(x,i){h+='<span class="'+(i===0?"gd":"")+'" style="animation-delay:'+(.45+i*.12)+'s">'+esc(x)+"</span> "});
+ h+='</div><div class="ln b2"></div>';
+ var d=.6+w.length*.12;
+ if(teams){h+='<div class="tm">';if(teams.length)teams.forEach(function(i,k){h+='<b style="--c:var(--t'+i+');animation-delay:'+(d+.2+k*.12)+'s">✓ '+nm(i)+"</b>"});else h+='<b class="no" style="animation-delay:'+(d+.2)+'s">Hesh kim tappadı</b>';h+="</div>"}
+ var dur=Math.max(3800,2400+w.length*250);
+ h+='<div class="hn">Jabıw ushın basıń</div><div class="bar" style="--dur:'+dur+'ms"><i></i></div></div>';
+ R.innerHTML=h;R.className="on";after=cb||null;tone(523,.5,"sine",.07,.4);tone(784,.9,"sine",.06,.55);tone(1047,1.2,"sine",.04,.7);
+ clearTimeout(tmr);tmr=setTimeout(hide,dur)};
+/* duel: komanda tapqanda */
+var _tt=toTarget;window.toTarget=toTarget=function(){var r=_tt.apply(this,arguments);REVEAL(act===cur?"Dúrıs juwap":"Tartıp alındı · dúrıs juwap",QD()[0],[act]);return r};
+/* shaqmaq / haqıyqat: juwap ashılǵanda */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#rv");if(!b||mode!=="quick")return;
+ setTimeout(function(){var q=document.getElementById("qr");if(!q)return;var m=q.innerHTML.match(/Juwap:\s*([^<]*)/);if(!m)return;
+  var ok=[];document.querySelectorAll("#qa .vt").forEach(function(v,i){if(v.querySelector(".mk")&&v.querySelector(".mk").textContent.indexOf("✅")>=0)ok.push(i)});
+  REVEAL("Dúrıs juwap",m[1].trim(),ok)},60)});
+})();
+</script>
+
 </body>
 </html>
