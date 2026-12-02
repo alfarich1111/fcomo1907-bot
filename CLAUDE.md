@@ -196,3 +196,11 @@ The owner: «“(источник) пишет / докладывает” уже
   - on top, right under the headline: «<tg-emoji emoji-id="5433982607035474385">📰</tg-emoji> Sky Sport» on its own line, then the news as plain facts;
   - at the bottom, as the last line before the signature: «<tg-emoji emoji-id="5433982607035474385">📰</tg-emoji> Sky Sport».
 - Look at the channel's last 3 posts and use a different placement from the previous one.
+
+# @FComo1907: everything about the match on match days (owner, 2 Dec 2026)
+
+The owner: «стартовый состав, статистика, заявка, предматчевая пресс-конференция, статистика перед матчем, о матче — всё выкладывай». This overrides the transfer-first order and "the next match only from the day before" for the news runs on a Como match day and the day before (find the match with the ESPN schedule in the task):
+- Each such run posts ONE post about the match, choosing the first item of this list that the channel doesn't have yet (check `python recent_web.py 40`, by anyone): the convocati list (заявка, published by the club on comofootball.com or its socials, usually the day before or on match day); Fabregas' pre-match press conference (his main quotes, injuries he named); the probable lineups (Gazzetta, Corriere dello Sport, Sky); pre-match statistics (head-to-head, both teams' form, a record or streak at stake, from Opta, Sofascore, Transfermarkt or the league site); the opponent (form, key player, coach, absentees); the referee; the fans and the atmosphere; then a transfer post if nothing about the match is left.
+- The blackout before kickoff is shortened: news runs may post match posts until 75 minutes before kickoff. From then on the live automation posts the starting lineup, every event, the result poster and the match statistics; don't post those yourself.
+- After the match (from 1 hour after the final whistle, and the next day): Fabregas' and players' words, player ratings (Sofascore, Gazzetta), records, then normal topics.
+- Each post is short, in the admins' style with a bold headline and premium stickers. Names in a convocati or lineup post as the channel writes them (data/names_ru.json). No repeats.

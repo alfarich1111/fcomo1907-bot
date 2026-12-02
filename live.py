@@ -40,10 +40,10 @@ E = {
     "goal": "5226789390356874988", "assist": "5228736900327576469", "out": "5210952531676504517",
     "in": "5427009714745517609", "yellow": "5458519746607588765", "red": "5456596481727278619",
     "flash": "5456140674028019486", "live": "5411225014148014586", "eyes": "5424885441100782420",
-    "bullet": "5220069935497097998",
+    "bullet": "5220069935497097998", "stats": "6035245056011541866",
 }
 FALLBACK = {"goal": "⚽️", "assist": "🎯", "out": "❌", "in": "✅", "yellow": "🟨", "red": "🟥", "flash": "⚡️",
-            "live": "🔴", "eyes": "👀", "bullet": "🔹"}
+            "live": "🔴", "eyes": "👀", "bullet": "🔹", "stats": "📊"}
 
 TEAMS = {k: v for k, v in json.loads((DATA / "teams_ru.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
 NAMES = {k: v for k, v in json.loads((DATA / "names_ru.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
@@ -389,6 +389,27 @@ def result_post(m, dry):
     return caption, png
 
 
+STATS = [("Владение", "possessionPct"), ("Удары", "totalShots"), ("В створ", "shotsOnTarget"),
+         ("Угловые", "wonCorners"), ("Точные передачи", "accuratePasses"), ("Сейвы", "saves"), ("Фолы", "foulsCommitted")]
+
+
+def stats_msg(m):
+    """Match statistics after the final whistle (home team first, like the score line)."""
+    teams = {str(t["team"]["id"]): {s["name"]: s.get("displayValue", "") for s in t.get("statistics", [])}
+             for t in (m.data.get("boxscore") or {}).get("teams", [])}
+    h, a = teams.get(str(m.home["team"]["id"])), teams.get(str(m.away["team"]["id"]))
+    if not h or not a:
+        return None
+    lines = []
+    for label, key in STATS:
+        if h.get(key) and a.get(key):
+            hv, av = (f"{round(float(h[key]))}%", f"{round(float(a[key]))}%") if key == "possessionPct" else (h[key], a[key])
+            lines.append(f"{label}: {hv} — {av}")
+    if len(lines) < 3:
+        return None
+    return f"<b>{em('stats')} Статистика матча</b>\n\n" + "\n".join(lines) + f"\n\n{m.footer()}"
+
+
 def match_photo(m):
     """ESPN's recap photo of THIS match, only if the caption names a Como player and no opponent player."""
     try:
@@ -468,6 +489,12 @@ async def run(event_id, league, dry):
                 caption, png = result_post(m, dry)
                 await send(caption, png)
                 m.state["result"] = True
+                m.save()
+            if not m.state.get("stats"):
+                msg = stats_msg(m)
+                if msg:
+                    await send(msg)
+                m.state["stats"] = True
                 m.save()
             print(f"done, {sent} messages", flush=True)
             return
