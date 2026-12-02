@@ -1037,7 +1037,7 @@ var _nr=nextRound;window.nextRound=nextRound=function(){var w=document.createEle
 
 <style>
 /* Qarashay belgisi: telefonda kishi, tómengi shep múyeshte */
-@media (max-width:760px){#by{position:fixed!important;left:10px!important;right:auto!important;top:auto!important;bottom:12px!important;transform:scale(.55)!important;transform-origin:left bottom!important;opacity:.85;z-index:55;margin:0!important}}
+
 /* ===== Durıs juwap: úlken ekranda kórsetiw ===== */
 #rev8{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at center,rgba(14,20,44,.86),rgba(4,6,16,.96));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer}
 #rev8.on{display:flex;animation:rvBg .5s ease-out both}
@@ -1110,5 +1110,45 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 })();
 </script>
 
+<style>
+.castle .wave{display:none!important}
+/* Qarashay Team: barlıq ekranda hár dayım kórinip turadı */
+#by{position:fixed!important;right:14px!important;bottom:14px!important;top:auto!important;left:auto!important;margin:0!important;z-index:200!important;transform:none!important}
+#m8{left:14px;right:auto}
+/* ===== Hújim waqtında fokus ===== */
+.castle{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s,opacity .5s,box-shadow .5s}
+body.duel8 .castle.f8{transform:scale(1.12)!important;z-index:30;position:relative;filter:none!important;opacity:1!important;box-shadow:0 30px 80px -20px var(--c),0 0 0 2px var(--c)}
+body.duel8 .castle:not(.f8){filter:blur(5px) brightness(.5) saturate(.6)!important;transform:scale(.94)!important}
+body.duel8 .stage{filter:blur(3px) brightness(.6);transition:filter .5s}
+.stage{transition:filter .5s}
+/* ===== Ball sanalıwı ===== */
+.castle .hp.cnt8{font-variant-numeric:tabular-nums}
+.castle .hp.dn8{color:#ff8a9a;text-shadow:0 0 22px rgba(255,93,115,.6)}
+.castle .hp.up8{color:#8dffc4;text-shadow:0 0 22px rgba(61,220,151,.6)}
+.castle .hp{transition:color .4s,text-shadow .4s}
+</style>
+<script>
+(function(){
+/* hújim: eki komanda alǵa shıǵadı, qalǵanları bulıńǵırlanadı */
+var _sk=strike,ft=null;window.strike=strike=function(i,b){
+ var a=act;clearTimeout(ft);document.querySelectorAll(".castle.f8").forEach(function(c){c.classList.remove("f8")});
+ [a,i].forEach(function(k){var c=document.getElementById("c"+k);if(c)c.classList.add("f8")});document.body.classList.add("duel8");
+ setTimeout(function(){_sk(i,b)},450);
+ ft=setTimeout(function(){document.body.classList.remove("duel8");document.querySelectorAll(".castle.f8").forEach(function(c){c.classList.remove("f8")})},3200)};
+/* HP sanı birim-birim sanaladı: 2000, 1999, 1998 … (dawıs penen) */
+window.count=count=function(i){
+ var t=T[i],el=document.getElementById("c"+i).querySelector(".hp"),a=t.d,b=t.h;t.d=b;
+ if(a===b){el.textContent=b;return}
+ if(el._iv)clearInterval(el._iv);
+ var diff=b-a,n=Math.abs(diff),steps=Math.min(n,90),k=0,dir=diff<0?"dn8":"up8",lt=0;
+ el.classList.add("cnt8",dir);
+ el._iv=setInterval(function(){k++;var v=Math.round(a+diff*(k/steps));el.textContent=v;
+  var now=performance.now();if(now-lt>45){lt=now;tone(diff<0?520-k*2:600+k*3,.03,"sine",.035)}
+  if(k>=steps){clearInterval(el._iv);el._iv=null;el.textContent=b;setTimeout(function(){el.classList.remove(dir)},500)}},n>90?22:Math.max(22,900/n))};
+/* aqırǵı statistikada Ball 0-den sanaladı */
+var _fi=finale;window.finale=finale=function(){_fi();setTimeout(function(){document.querySelectorAll(".st8 .bl").forEach(function(td,r){var to=+td.textContent,k=0,N=80;td.textContent="0";
+ setTimeout(function(){var iv=setInterval(function(){k++;td.textContent=Math.round(to*k/N);if(k>=N){clearInterval(iv);td.textContent=to}},25)},r*250)})},600)};
+})();
+</script>
 </body>
 </html>
