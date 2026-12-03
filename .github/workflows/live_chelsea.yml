@@ -5,6 +5,7 @@ name: Live commentary Chelsea
 on:
   schedule:
     - cron: "37 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       dry_event:

@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   publish:
@@ -66,4 +67,20 @@ jobs:
             cat /tmp/log_lines.txt >> data/posted_log.txt
             git add data/posted_log.txt && git commit -q -m "posted log" && git push -q origin logmain:main && break
             sleep 5
+          done
+
+      # GitHub's schedule is unreliable (it stayed off for days after the workflows were paused on 29 Nov 2026,
+      # and Como's cup match went uncommented). Every published post also wakes the live commentary when a
+      # match is within 3 hours and no live run is going yet.
+      - name: Wake live commentary
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pair in "2572 live.yml" "363 live_chelsea.yml"; do
+            set -- $pair
+            if [ -n "$(python find_match.py $1)" ]; then
+              busy=$(gh run list -R "$GITHUB_REPOSITORY" -w "$2" -L 5 --json status -q '[.[] | select(.status != "completed")] | length')
+              if [ "$busy" = "0" ]; then gh workflow run "$2" -R "$GITHUB_REPOSITORY" --ref main && echo "started $2"; else echo "$2 already running"; fi
+            fi
           done

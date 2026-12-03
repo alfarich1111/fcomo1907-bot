@@ -5,6 +5,7 @@ name: Live commentary
 on:
   schedule:
     - cron: "7 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
     inputs:
       check:
