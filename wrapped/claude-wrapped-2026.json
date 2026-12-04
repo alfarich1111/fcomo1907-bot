@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "year": 2026,
+  "name": "Claude",
+  "generatedAt": "2026-12-04T09:25:20.298Z",
+  "coverage": {
+    "firstDay": "2026-12-04",
+    "lastDay": "2026-12-04",
+    "codeFirstDay": "2026-12-04",
+    "partial": true,
+    "fromHistoryDays": 0,
+    "files": 1,
+    "chat": false
+  },
+  "totals": {
+    "sessions": 1,
+    "prompts": 2,
+    "replies": 4,
+    "activeHours": 0,
+    "minutes": 3,
+    "claudeHours": 0,
+    "activeDays": 1,
+    "longestStreak": 1,
+    "streakEnd": "2026-12-04",
+    "tokens": 377658,
+    "input": 8,
+    "output": 821,
+    "cacheRead": 333205,
+    "cacheWrite": 43624,
+    "claudeWords": 131,
+    "promptWords": 4,
+    "linesWritten": 0,
+    "filesTouched": 0,
+    "subagents": 0,
+    "commits": 0,
+    "pushes": 0,
+    "webSearches": 0,
+    "webFetches": 0,
+    "toolCalls": 3,
+    "projects": 1,
+    "versions": 1,
+    "medianSessionMin": 1,
+    "chats": 0,
+    "codeSessions": 1
+  },
+  "chat": null,
+  "value": {
+    "usd": 0,
+    "perActiveDay": 0.3,
+    "topPct": null,
+    "benchmark": "Anthropic: about $13 per developer per active day, under $30 for 90% of users"
+  },
+  "models": [
+    {
+      "name": "Opus 5.5",
+      "family": "opus",
+      "msgs": 4,
+      "tokens": 377658,
+      "output": 821,
+      "usd": 0,
+      "share": 1
+    }
+  ],
+  "projects": [
+    {
+      "name": "fcomo1907-bot",
+      "hours": 0,
+      "sessions": 1,
+      "prompts": 2
+    }
+  ],
+  "skills": [],
+  "slash": [
+    {
+      "name": "claude-wrapped",
+      "count": 1
+    }
+  ],
+  "tools": [
+    {
+      "name": "Bash",
+      "count": 3
+    }
+  ],
+  "mcp": [],
+  "agentTypes": [],
+  "langs": [],
+  "useCases": [
+    {
+      "name": "DevOps & setup",
+      "sessions": 1,
+      "prompts": 2,
+      "share": 1
+    }
+  ],
+  "clock": {
+    "hours": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peakHour": 9,
+    "peakLabel": "9 AM",
+    "label": "Early Bird"
+  },
+  "weekdays": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0
+  ],
+  "heat": {
+    "2026-12-04": 2
+  },
+  "biggestDay": {
+    "date": "2026-12-04",
+    "prompts": 2,
+    "hours": 0.1,
+    "claudeHours": 0,
+    "sessions": 1
+  },
+  "longestSession": {
+    "project": "fcomo1907-bot",
+    "minutes": 1,
+    "date": "2026-12-04",
+    "prompts": 2
+  },
+  "receipts": {
+    "absolutelyRight": 0,
+    "greatQuestion": 0,
+    "please": 0,
+    "thanks": 0,
+    "sorry": 0,
+    "swears": 0,
+    "pushback": 0,
+    "interrupts": 0,
+    "allCaps": 0,
+    "questions": 0,
+    "wow": 0
+  },
+  "firstPrompt": {
+    "date": "2026-12-04",
+    "text": "install this @https://github.com/nateherkai/claude-wrapped",
+    "project": "fcomo1907-bot"
+  },
+  "entrypoints": {
+    "remote_mobile": 2
+  },
+  "personality": {
+    "key": "lark",
+    "name": "The Early Bird",
+    "tagline": "Coffee, then Claude.",
+    "desc": "You get your best work done before most people open their laptops. Your mornings are where the magic happens.",
+    "colors": [
+      "#FFB703",
+      "#FF5D8F"
+    ],
+    "runnerUp": "The Toolsmith",
+    "code": "RSLQ",
+    "legend": [
+      {
+        "letter": "R",
+        "word": "Reader",
+        "line": "You explore before you touch anything."
+      },
+      {
+        "letter": "S",
+        "word": "Solo",
+        "line": "You and Claude, one on one."
+      },
+      {
+        "letter": "L",
+        "word": "Lark",
+        "line": "You peak early."
+      },
+      {
+        "letter": "Q",
+        "word": "Quick",
+        "line": "Short, sharp sessions."
+      }
+    ],
+    "traits": [
+      {
+        "label": "Builder",
+        "value": 0
+      },
+      {
+        "label": "Night owl",
+        "value": 0
+      },
+      {
+        "label": "Delegator",
+        "value": 0
+      },
+      {
+        "label": "Marathoner",
+        "value": 0.011111111111111112
+      }
+    ]
+  }
+}
