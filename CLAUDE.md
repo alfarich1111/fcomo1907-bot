@@ -222,3 +222,7 @@ The owner: «в матчдей сделай побольше постов о м�
 - Topics, each a separate short post, picked so the same one is never posted twice that day (check `python recent_web.py 40`): the history of the fixture (all-time record, the first meeting, the biggest win, the last meetings with scores and scorers); pre-match statistics (form of both teams, goals for and against, home and away record, streaks); the opponent's key player in numbers; Como's key player in numbers (Nico Paz, Douvikas…); former Como players at the opponent or vice versa; the two coaches (record, history between them); what the match means in the table (points, places, what a win changes); records or milestones at stake; the referee's record with Como; the stadium and city; the lineups the papers expect; a pre-match question to fans («Ваш прогноз на матч?»).
 - Numbers only from real sources (Opta, Transfermarkt, the league site, Sofascore, the papers), each with its source named in the post. A stats card (`python statcard.py`) is welcome for a comparison.
 - The day before a match counts too: the opponent, the press conference, the convocati, the history of the fixture can already go out then, so match day isn't the only time for them.
+
+# @FComo1907 pause until tomorrow (owner, 5 Dec 2026)
+
+«Bugun Komoga post qo'yma, ertadan boshla». Before 2026-12-06 05:00 UTC (08:00 по МСК) post NOTHING on @FComo1907 from any task: end the run at once and report the pause. From then on work normally. CHELSEA UZ is not affected.
