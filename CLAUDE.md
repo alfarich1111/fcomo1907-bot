@@ -205,3 +205,12 @@ The owner: «стартовый состав, статистика, заявка
 - After the match (from 1 hour after the final whistle, and the next day): Fabregas' and players' words, player ratings (Sofascore, Gazzetta), records, then normal topics.
 - Each post is short, in the admins' style with a bold headline and premium stickers. Names in a convocati or lineup post as the channel writes them (data/names_ru.json). No repeats.
 - Schedule (owner, 2 Dec 2026): the news task now fires every hour from 08:00 to 22:00 МСК. On a run that starts at an EVEN UTC hour (06, 08, ... 18 UTC), first check the ESPN schedule: if Como plays neither today nor tomorrow (Moscow date), end the run at once without posting. On match days and the day before, every hourly run posts one match post as above.
+
+# @FComo1907: no word-for-word Italian (owner, 5 Dec 2026)
+
+The owner asked what «карточка принадлежит „Саутгемптону“» means: it was «il cartellino appartiene al Southampton» translated word for word. Write what Russian football media say instead:
+- cartellino → права на игрока («права на игрока принадлежат „Саутгемптону“»);
+- riscatto / diritto di riscatto → выкуп / опция выкупа; obbligo di riscatto → обязательный выкуп; controriscatto → право обратного выкупа;
+- prestito secco → аренда без права выкупа; mister → тренер; convocati → заявка; ritiro → сборы;
+- trequartista → атакующий полузащитник; mezzala → центральный полузащитник; esterno → крайний.
+Before publishing, reread the post as a Russian fan: if a phrase sounds like a translation, rewrite it.
