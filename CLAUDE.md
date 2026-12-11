@@ -226,3 +226,7 @@ The owner: «в матчдей сделай побольше постов о м�
 # @FComo1907 pause until tomorrow (owner, 5 Dec 2026)
 
 «Bugun Komoga post qo'yma, ertadan boshla». Before 2026-12-06 05:00 UTC (08:00 по МСК) post NOTHING on @FComo1907 from any task: end the run at once and report the pause. From then on work normally. CHELSEA UZ is not affected.
+
+# @FComo1907: new style like @ZZoneRM (owner, 11 Dec 2026)
+
+The owner: «Komo kanalining stilini o'zgartiramiz — https://t.me/ZZoneRM, shu kanalni o'rgan». From now on every @FComo1907 post follows data/como_style_zzone.md (read it before writing; it replaces data/como_style.md). It overrides these earlier rules: the bold headline, a premium sticker on every paragraph, the rotating source line, «» quotes, and the 🇮🇹 crest signature. In short: one premium flag glued to the first word, mostly one or two plain sentences, reports as `📰 <b>Outlet</b> | text`, quotes as `<b>Name (role)</b>: "..."`, 📈 lines for records, straight "quotes" around club names, a photo on every post, and the plain `@FComo1907` as the last line. Topics, schedule, no-repeat, match-day and translation rules stay as they are.
