@@ -279,3 +279,34 @@ This overrides the straight quotes and the source line under the headline in the
 - Every post ends with its source, ALWAYS, as the last line before the signature, in exactly this form (premium 📰, a space, the source name, nothing else):
   `<tg-emoji emoji-id="5433982607035474385">📰</tg-emoji> Calciomercato.com`
   For official news the source is the club («Официальный сайт «Комо»») or the league; for quotes, the outlet or channel where the words were published. Never a source line under the headline, never «X пишет».
+
+# @FComo1907: the admins' examples of 14 Dec 2026 — the CURRENT style (overrides every format rule above)
+
+The owner forwarded three posts to Saved Messages and said «под такой стиль дальше». Write every @FComo1907 post exactly like them (photo on top, as usual):
+
+1. News:
+```
+<sticker> <b>Джошуа Зиркзи может перейти в «Комо»</b>
+
+25-летний нападающий «Манчестер Юнайтед» может пополнить состав комасков уже этой зимой. Причина — травма Кина. Дувикас играет на износ, и ему нужен сменщик.
+
+<b>Альберто Луди говорит:</b>
+
+<blockquote>Пока делать выводы рано, мы ждём восстановления Мойзе, однако работа на трансферном рынке ведётся.</blockquote>
+
+<b>Хотели бы видеть Джошуа у нас?</b>
+
+<tg-emoji emoji-id="5433982607035474385">📰</tg-emoji> <i>Marca</i>
+
+<tg-emoji emoji-id="5229073990835804268">🇮🇹</tg-emoji> @FComo1907
+```
+- First line: ONE sticker, a space, the headline in bold. 🚨 for a hot transfer or breaking story, otherwise a fitting premium sticker (a premium flag for a player, 💼 transfer, 🏥 injury, ✅ official).
+- Body: 1-2 short plain paragraphs, the admins' fan voice («комаски», «у нас»), no sticker on body paragraphs, no bold inside them.
+- Quotes: bold «Имя говорит:» line, then the words in a blockquote, no quote marks.
+- Often end with a bold question to the fans that invites comments («Хотели бы видеть Джошуа у нас?»), not on every post.
+- Source: always the last line before the signature, premium 📰, a space, the source name in italics: `📰 <i>Marca</i>`.
+- Signature: premium crest + @FComo1907. Club names in «».
+
+2. Starting XI (with the XI card): `<b>⚡️ СТАРТОВЫЙ СОСТАВ</b> ⚡️` (premium ⚡️ 5456140674028019486) and the signature. The live commentary does this.
+
+3. Man of the match (with the MVP card): `⚽️ <b>ТАСОС ДУВИКАС - ЛУЧШИЙ ИГРОК МАТЧА</b>` (premium ⚽️ 5228780769123538897), one line with his numbers («Греческий джокер набрал 1+1 и получил оценку 8.1.»), `👏 <b>Браво!</b>` (premium 👏 5471921242866981303) and the signature. The live commentary does this.

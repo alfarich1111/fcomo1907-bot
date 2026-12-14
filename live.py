@@ -184,8 +184,8 @@ def lineup_msg(m):
             venue = ((m.data.get("gameInfo") or {}).get("venue") or {}).get("fullName", "")
             png = comocards.lineup([(p["athlete"]["displayName"], name_ru(p["athlete"]["displayName"])) for p in starters],
                                    local, venue, m.home["team"]["id"], m.away["team"]["id"], WORK / f"xi_{m.id}.png")
-            return (f"{CREST}<b>Стартовый состав \"Комо\" на матч с {plain_quotes(opp['vs'])} ({local} мск)</b>"
-                    f"\n\n@FComo1907", png)
+            zap = '<tg-emoji emoji-id="5456140674028019486">⚡️</tg-emoji>'
+            return f"<b>{zap} СТАРТОВЫЙ СОСТАВ</b> {zap}\n\n{CREST} @FComo1907", png
         except Exception as e:
             print("lineup card failed:", e, flush=True)
         return f"<b>Стартовый состав «Комо»{formation}</b>\n\n{names}"
@@ -415,14 +415,14 @@ def result_post(m, dry, wait=True):
                f"<b>\"{home}\" 🆚 \"{away}\"</b> <b>{m.score[0]}:{m.score[1]}</b>")
     if goals:
         caption += f"\n\n{em('goal')}<b>Голы</b>: " + ", ".join(goals)
-    return caption + "\n\nЛучший/Худший\n\n@FComo1907", png
+    return caption + f"\n\n<b>Лучший/Худший?</b>\n\n{CREST} @FComo1907", png
 
 
 def mvp_post(m):
     """MVP card for the Como player with the most goals (3 points) and assists (2) in this match; None if no one."""
     import comocards
 
-    score = {}
+    score, ga = {}, {}
     for ev in m.data.get("keyEvents") or []:
         typ = (ev.get("type") or {}).get("type", "")
         if ("goal" not in typ and typ != "penalty---scored") or "own" in typ:
@@ -430,15 +430,22 @@ def mvp_post(m):
         if str((ev.get("team") or {}).get("id", "")) != COMO_ID:
             continue
         people = [p["athlete"]["displayName"] for p in ev.get("participants") or [] if p.get("athlete")]
-        for name, pts in zip(people, (3, 2)):
+        for i, (name, pts) in enumerate(zip(people, (3, 2))):
             score[name] = score.get(name, 0) + pts
+            ga.setdefault(name, [0, 0])[i] += 1
     if not score:
         return None
     best = max(score, key=score.get)
-    png = comocards.mvp(best, name_ru(best, full=True), m.home["team"]["id"], m.away["team"]["id"], WORK / f"mvp_{m.id}.png")
+    name = name_ru(best, full=True)
+    png = comocards.mvp(best, name, m.home["team"]["id"], m.away["team"]["id"], WORK / f"mvp_{m.id}.png")
     if not png:
         return None
-    return f"{CREST}<b>Лучший игрок матча — {name_ru(best, full=True)}</b>\n\n@FComo1907", png
+    # The admins' MVP post (14 Dec 2026): "⚽️ ТАСОС ДУВИКАС - ЛУЧШИЙ ИГРОК МАТЧА", his numbers, "👏 Браво!".
+    g, a = ga[best]
+    ball = '<tg-emoji emoji-id="5228780769123538897">⚽️</tg-emoji>'
+    clap = '<tg-emoji emoji-id="5471921242866981303">👏</tg-emoji>'
+    return (f"{ball} <b>{name.upper()} - ЛУЧШИЙ ИГРОК МАТЧА</b>\n\n{name_ru(best)} набрал {g}+{a}.\n\n"
+            f"{clap} <b>Браво!</b>\n\n{CREST} @FComo1907", png)
 
 
 def late_minute(m):
