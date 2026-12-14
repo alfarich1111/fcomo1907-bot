@@ -241,3 +241,23 @@ The live commentary now makes the starting XI card, the result card (posted at ~
 # @FComo1907: fewer press-conference posts (owner, 14 Dec 2026)
 
 «Поменьше пресс-конференций, у тебя слишком много». From now on, per match: at most ONE post from Fabregas' pre-match press conference and ONE from his post-match words, each as the quote card with the 2-3 strongest quotes in one caption. No separate posts for every quote, no posts with other coaches' or players' press conferences unless it is real news (an injury, a transfer, a conflict). Before posting, check `python recent_web.py 40`: if a press-conference post for this match (pre- or post-match) is already there, choose another topic.
+
+# @FComo1907: headline, bold and premium stickers on top of the @ZZoneRM style (owner, 14 Dec 2026)
+
+«Эмодзи премиум, жирным выделение и заголовок». This changes data/como_style_zzone.md: every post now looks like this (the owner approved it on posts 21202-21219):
+```
+<flag><b>Короткий заголовок, о чём новость</b>
+
+<📰 5433982607035474385> <b>Источник</b>            (only for reports and rumours; not for official news or quotes)
+
+<👀/💼/✅/❌/🏥/💰 premium> Первый абзац, <b>имена игроков и клубов жирным</b>.
+
+<premium> Второй абзац.
+
+<tg-emoji emoji-id="5229073990835804268">🇮🇹</tg-emoji> @FComo1907
+```
+- The headline: one bold line after a premium flag (player's nationality, 🇮🇹 for the club), no colon formula, no ALL CAPS.
+- Every paragraph starts with a fitting premium sticker (IDs in data/como_style_zzone.md); no plain emoji where a premium one exists; never faces.
+- Player, coach and club names in bold the first time they appear; club names in straight quotes.
+- Signature back to the crest sticker + @FComo1907.
+- The short one-line news, the 📈 records and the result/lineup formats keep their shapes, but also get the bold headline.
