@@ -238,11 +238,11 @@ def event_msgs(m, events):
             msgs.append(f"<b>Второй тайм начался.</b>\n\n{m.footer()}")
     for mn, pairs in subs.items():
         when = " в перерыве" if mn.startswith("45") or mn.startswith("46") else f" ({mn})"
-        # The owner's ON / OFF card, one picture per substitution; plain text if a portrait is missing.
-        cards = [sub_card(m, en_in, en_out, mn) for _, _, en_in, en_out in pairs]
+        # The owner's ВЫШЕЛ / УШЁЛ card as a sticker with no text, one per substitution;
+        # plain text if a portrait is missing.
+        cards = [sub_card(m, en_in, en_out, ru_in, ru_out) for ru_in, ru_out, en_in, en_out in pairs]
         if all(cards):
-            for (i, o, _, _), card in zip(pairs, cards):
-                msgs.append((f"<b>Замена{when}:</b>\n\n{em('out')} {o}\n{em('in')} {i}\n\n{m.footer()}", card))
+            msgs += [("", card) for card in cards]
             continue
         n = len(pairs)
         title = ("Замена" if n == 1 else f"{['', '', 'Две', 'Три', 'Четыре', 'Пять'][min(n, 5)]} замены") + when
@@ -252,11 +252,11 @@ def event_msgs(m, events):
     return msgs
 
 
-def sub_card(m, player_in, player_out, mn):
+def sub_card(m, player_in, player_out, name_in, name_out):
     try:
         import subcard
-        out = WORK / f"sub_{m.id}_{subcard.slug(player_in)}.png"
-        return subcard.render(player_in, player_out, mn, m.home["team"]["id"], m.away["team"]["id"], out)
+        out = WORK / f"sub_{m.id}_{subcard.slug(player_in)}.webp"
+        return subcard.render(player_in, player_out, out, name_in, name_out)
     except Exception as e:
         print("sub card failed:", e, flush=True)
         return None

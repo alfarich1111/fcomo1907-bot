@@ -2,16 +2,18 @@
 <html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,500;0,900;1,800&display=block">
 <style>
-  /* @FComo1907 substitution card (owner's sample: Liberali ON / Da Cunha OFF, 58').
-     Two club portraits side by side, huge ON / OFF letters, green and red arrows, names and minute below. */
+  /* @FComo1907 substitution sticker (owner's sample: Liberali ON / Da Cunha OFF), in Russian:
+     two club portraits side by side, big ВЫШЕЛ / УШЁЛ, green and red arrows, the names below. No minute, no crests. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1080px; height: 1350px; overflow: hidden; background: #071130; font-family: Montserrat, sans-serif; }
   .panel { position: absolute; top: 0; width: 540px; height: 1030px; overflow: hidden;
     background: radial-gradient(ellipse 90% 70% at 50% 35%, #1d64c9 0%, #0d3a8a 45%, #061a48 100%); }
   .left { left: 0; } .right { left: 540px; }
-  .word { position: absolute; color: #fff; font-weight: 900; line-height: .8; letter-spacing: -14px; }
-  .left .word { top: -70px; left: -40px; font-size: 440px; }
-  .right .word { bottom: -50px; left: 6px; font-size: 300px; letter-spacing: -12px; z-index: 3; }
+  .word { position: absolute; color: #fff; font-weight: 900; line-height: .8; letter-spacing: -5px; white-space: nowrap; }
+  .left .word { top: 34px; left: 24px; font-size: 124px; }
+  .left .p { top: 170px; } .right .p { top: 120px; }
+  .left .arrows { top: 190px; }
+  .right .word { bottom: 26px; left: 30px; font-size: 158px; z-index: 3; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
   .p { position: absolute; z-index: 2; width: 920px; left: -190px; top: 55px; }
   .arrows { position: absolute; top: 46px; right: 40px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 4; }
   .up i { display: block; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
@@ -27,29 +29,22 @@
   .name { position: absolute; top: 105px; color: #fff; }
   .name .f { font-size: 34px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
   .name .l { font-size: $last_fs; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -2px; line-height: 1; margin-top: 2px; white-space: nowrap; }
-  .in { left: 70px; } .out { right: 70px; text-align: right; }
-  .mid { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); text-align: center; color: #fff; }
-  .min { font-size: 44px; font-weight: 500; }
-  .crests { display: flex; gap: 14px; margin-top: 10px; }
-  .crests span { width: 78px; height: 78px; border-radius: 50%; background: #fff; display: flex; align-items: center;
-    justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
-  .crests img { width: 56px; height: 56px; object-fit: contain; }
+  .in { left: 60px; } .out { right: 60px; text-align: right; }
 </style></head>
 <body>
   <div class="panel left">
-    <div class="word">ON</div>
+    <div class="word">ВЫШЕЛ</div>
     <img class="p" src="$in_photo">
     <div class="arrows up"><i></i><i></i><i></i></div>
   </div>
   <div class="panel right">
     <img class="p" src="$out_photo">
-    <div class="word">OFF</div>
+    <div class="word">УШЁЛ</div>
     <div class="arrows down"><i></i><i></i><i></i></div>
   </div>
   <div class="bottom">
     <div class="wave w1"></div><div class="wave w2"></div>
     <div class="name in"><div class="f">$in_first</div><div class="l" style="font-size:$in_fs">$in_last</div></div>
-    <div class="mid"><div class="min">$minute</div><div class="crests"><span><img src="$home_logo"></span><span><img src="$away_logo"></span></div></div>
     <div class="name out"><div class="f">$out_first</div><div class="l" style="font-size:$out_fs">$out_last</div></div>
   </div>
 </body></html>

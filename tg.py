@@ -99,7 +99,11 @@ async def send(caption, photo=None, channel=None):
         if not await c.is_user_authorized():
             sys.exit("Not signed in. Run: tg.py login")
         c.parse_mode = "html"  # Telethon's HTML parser understands <tg-emoji emoji-id>.
-        if photo:
+        if photo and not caption and str(photo).lower().endswith(".webp"):
+            # A caption-less WebP goes out as a sticker (e.g. the Como substitution card).
+            sticker = types.DocumentAttributeSticker(alt="🔄", stickerset=types.InputStickerSetEmpty())
+            msg = await c.send_file(channel, fetch_photo(str(photo)), attributes=[sticker], force_document=False)
+        elif photo:
             msg = await c.send_file(channel, fetch_photo(str(photo)), caption=caption)
         else:
             msg = await c.send_message(channel, caption, link_preview=False)
