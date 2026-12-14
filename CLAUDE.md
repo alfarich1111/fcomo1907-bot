@@ -271,3 +271,11 @@ When someone is quoted (coach, player, director, president, journalist), write t
 <blockquote>Пока делать выводы рано, мы ждём восстановления Мойзе, однако работа на трансферном рынке ведётся.</blockquote>
 ```
 No quotation marks inside the block. A post may have the headline and a short intro paragraph before it, and several speakers, each with his own bold line and block. This also applies to the quote captions of the press-conference card.
+
+# @FComo1907: «» for club names, the source ALWAYS at the bottom (owner, 14 Dec 2026)
+
+This overrides the straight quotes and the source line under the headline in the rules above:
+- Club names in «ёлочки»: «Комо», «Милан», «Реал». Never straight "quotes".
+- Every post ends with its source, ALWAYS, as the last line before the signature, in exactly this form (premium 📰, a space, the source name, nothing else):
+  `<tg-emoji emoji-id="5433982607035474385">📰</tg-emoji> Calciomercato.com`
+  For official news the source is the club («Официальный сайт «Комо»») or the league; for quotes, the outlet or channel where the words were published. Never a source line under the headline, never «X пишет».
