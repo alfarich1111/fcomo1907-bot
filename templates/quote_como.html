@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,500;1,800&display=block">
+<style>
+  /* @FComo1907 press-conference quote (owner's sample: Fabregas on Cagliari): a full-bleed photo of the speaker on the
+     right, the quote in white on the left, his name in bold italic, big white quote marks bottom right, the Como crest. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: #0b2a66; font-family: 'Alegreya Sans', sans-serif; }
+  .photo { position: absolute; inset: 0; width: 1080px; height: 1350px; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,22,60,.82) 0%, rgba(6,22,60,.55) 42%, transparent 66%),
+    linear-gradient(to top, rgba(18,70,170,.85) 0%, transparent 32%); }
+  .lines { position: absolute; inset: 0; }
+  .q { position: absolute; left: 48px; top: $q_top; width: 470px; color: #fff; font: 500 $q_fs/1.18 'Alegreya Sans'; letter-spacing: -.3px;
+    text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+  .who { position: absolute; left: 48px; top: 0; color: #fff; font: italic 800 44px 'Alegreya Sans'; }
+  .marks { position: absolute; right: 70px; bottom: -70px; color: #fff; font: 800 620px/1 Georgia, serif; }
+  .crest { position: absolute; left: 50px; bottom: 50px; width: 76px; height: 76px; object-fit: contain;
+    filter: brightness(0) invert(1); }
+</style></head>
+<body>
+  <img class="photo" src="$photo" style="object-position:$photo_pos">
+  <div class="shade"></div>
+  <svg class="lines" viewBox="0 0 1080 1350"><g fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2">
+    <path d="M-20 300 L140 210 L300 320"/><path d="M180 760 L470 650 L520 700"/><path d="M180 790 L260 1000"/></g></svg>
+  <div class="q">“$quote”<div class="who" style="position:static;margin-top:24px">$who</div></div>
+  <div class="marks">”</div>
+  <img class="crest" src="$crest">
+</body></html>

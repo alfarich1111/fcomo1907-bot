@@ -230,3 +230,10 @@ The owner: «в матчдей сделай побольше постов о м�
 # @FComo1907: new style like @ZZoneRM (owner, 11 Dec 2026)
 
 The owner: «Komo kanalining stilini o'zgartiramiz — https://t.me/ZZoneRM, shu kanalni o'rgan». From now on every @FComo1907 post follows data/como_style_zzone.md (read it before writing; it replaces data/como_style.md). It overrides these earlier rules: the bold headline, a premium sticker on every paragraph, the rotating source line, «» quotes, and the 🇮🇹 crest signature. In short: one premium flag glued to the first word, mostly one or two plain sentences, reports as `📰 <b>Outlet</b> | text`, quotes as `<b>Name (role)</b>: "..."`, 📈 lines for records, straight "quotes" around club names, a photo on every post, and the plain `@FComo1907` as the last line. Topics, schedule, no-repeat, match-day and translation rules stay as they are.
+
+# @FComo1907: press-conference quote card (owner, 14 Dec 2026)
+
+The owner sent a sample (Fabregas on Cagliari: photo on the right, the quote in white on the left, his name in bold italic, big quote marks). For a post with Fabregas' (or a player's) press-conference words, make this card and post it as the photo:
+- `bash cloud_setup.sh --posters`, then write work/quote.json = {"quote": "<one or two sentences of the quote in Russian, max ~250 characters>", "who": "Сеск Фабрегас", "photo": "<recent sharp photo of the speaker, face on the right half>", "photo_pos": "70% 25%"} and run `python comocards.py quote work/quote.json work/quote.png`. LOOK at it: the face must not be under the text; change photo_pos or the photo if it is.
+- Caption in the @ZZoneRM style: `<flag>Фабрегас: "<the main quote>"` (other quotes as more paragraphs if needed), then `@FComo1907`.
+The live commentary now makes the starting XI card, the result card (posted at ~88' and corrected if the score changes) and the MVP card itself (comocards.py); the match-day tasks don't post those.

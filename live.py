@@ -129,6 +129,7 @@ class Match:
         self.data = get_json(API.format(league=self.league, event=self.id))
         comp = self.data["header"]["competitions"][0]
         self.status = comp["status"]["type"]
+        self.clock, self.period = comp["status"].get("displayClock", ""), comp["status"].get("period", 0)
         self.kickoff = dt.datetime.fromisoformat(comp["date"].replace("Z", "+00:00"))
         sides = {c["homeAway"]: c for c in comp["competitors"]}
         self.home, self.away = sides["home"], sides["away"]
@@ -159,7 +160,15 @@ class Match:
 
 # ---------- messages ----------
 
+CREST = '<tg-emoji emoji-id="5229073990835804268">🇮🇹</tg-emoji>'
+
+
+def plain_quotes(s):
+    return s.replace("«", '"').replace("»", '"')
+
+
 def lineup_msg(m):
+    """The starting XI as the owner's card (sample: "STARTING XI" grid), text if the card can't be drawn."""
     for r in m.data.get("rosters") or []:
         if str(r["team"]["id"]) != COMO_ID:
             continue
@@ -168,6 +177,17 @@ def lineup_msg(m):
             return None
         names = ", ".join(name_ru(p["athlete"]["displayName"]) for p in starters)
         formation = f" ({r['formation']})" if r.get("formation") else ""
+        local = m.kickoff.astimezone(MSK).strftime("%H:%M")
+        opp = team_ru(m.opp["team"]["id"], m.opp["team"]["displayName"])
+        try:
+            import comocards
+            venue = ((m.data.get("gameInfo") or {}).get("venue") or {}).get("fullName", "")
+            png = comocards.lineup([(p["athlete"]["displayName"], name_ru(p["athlete"]["displayName"])) for p in starters],
+                                   local, venue, m.home["team"]["id"], m.away["team"]["id"], WORK / f"xi_{m.id}.png")
+            return (f"{CREST}<b>Стартовый состав \"Комо\" на матч с {plain_quotes(opp['vs'])} ({local} мск)</b>"
+                    f"\n\n@FComo1907", png)
+        except Exception as e:
+            print("lineup card failed:", e, flush=True)
         return f"<b>Стартовый состав «Комо»{formation}</b>\n\n{names}"
     return None
 
@@ -359,17 +379,15 @@ def default_como_img():
     return f"https://a.espncdn.com/i/teamlogos/soccer/500/{COMO_ID}.png"
 
 
-def result_post(m, dry):
+def result_post(m, dry, wait=True):
+    """The owner's result card (sample: Lens 1 - 9 Como): a photo on the left, the score panel on the right.
+    Posted ~2 minutes before the end (wait=False: no time to look for a fresh photo) and corrected if the score moves."""
+    import comocards
+
     WORK.mkdir(exist_ok=True)
-    ch, ca = (m.score if m.como_home else m.score[::-1])
-    opp = team_ru(m.opp["team"]["id"], m.opp["team"]["displayName"])
-    win, draw = ch > ca, ch == ca
-    local = m.kickoff.astimezone(MSK)
     meta_path = WORK / f"match_{m.id}.json"   # written by the match-day task
     meta = json.loads(meta_path.read_text(encoding="utf-8-sig")) if meta_path.exists() else remote_meta(m.id)
-    # The owner's result poster (sample: Como 3:0 Juventus): a photo of our players on top, the score below.
-    # A fresh photo of THIS match if ESPN has one within two minutes, else the match-day task's photo, else stock.
-    photo, deadline = "", time.time() + (0 if dry else 120)
+    photo, deadline = "", time.time() + (120 if wait and not dry else 0)
     while True:
         photo = match_photo(m)
         if photo or time.time() > deadline:
@@ -378,31 +396,57 @@ def result_post(m, dry):
     img = meta.get("result_photo") or meta.get("como_img") or ""
     photo = photo or (img if img.startswith("http") else "") or str(HERE / "assets" / "como_team.jpg")
     print("result photo:", photo, flush=True)
-    home_t, away_t = m.home["team"], m.away["team"]
-    spec = {
-        "theme": "comophoto", "lang": "ru", "league": m.league, "kicker": kicker(m, True, meta),
-        "home": team_ru(home_t["id"], home_t["displayName"])["name"],
-        "away": team_ru(away_t["id"], away_t["displayName"])["name"],
-        "home_logo": f"https://a.espncdn.com/i/teamlogos/soccer/500/{home_t['id']}.png",
-        "away_logo": f"https://a.espncdn.com/i/teamlogos/soccer/500/{away_t['id']}.png",
-        "score": f"{m.score[0]}:{m.score[1]}",
-        "winner": "" if draw else ("home" if (m.score[0] > m.score[1]) else "away"),
-        "photo": photo, "photo_pos": meta.get("result_photo_pos", ""),
-        "goals": m.state["goals"],
-    }
-    spec_path = WORK / f"result_{m.id}.json"
-    spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
-    png = WORK / f"result_{m.id}.png"
-    poster.render("result", spec_path, png)
+    png = comocards.final(f"{m.score[0]}:{m.score[1]}", m.home["team"]["id"], m.away["team"]["id"], m.league, photo,
+                          WORK / f"result_{m.id}_{m.score[0]}{m.score[1]}.png",
+                          photo_pos=meta.get("result_photo_pos") or "center 25%")
 
-    # opp['vs'] is the instrumental form ("над «Ювентусом»").
-    win_word = "Волевая победа" if m.state.get("trailed") else "Победа"
-    line = (f"{win_word} над {opp['vs']} — {ch}:{ca}!" if win else
-            f"Ничья {ch}:{ca} с {opp['vs']}" if draw else
-            f"Поражение в матче с {opp['vs']} — {ch}:{ca}")
-    goals = "\n".join(f"{em('goal') if g['como'] else '▫️'} {g['min']} — {g['who']}" for g in m.state["goals"])
-    caption = f"<b>Матч завершён.</b>\n\n{line}\n\n{goals}\n\n{m.footer()}".replace("\n\n\n\n", "\n\n")
-    return caption, png
+    # The @ZZoneRM-style result caption (data/como_style_zzone.md, type 6).
+    home = team_ru(m.home["team"]["id"], m.home["team"]["displayName"])["name"]
+    away = team_ru(m.away["team"]["id"], m.away["team"]["displayName"])["name"]
+    h = a = 0
+    goals = []
+    for g in m.state["goals"]:
+        if g["como"] == m.como_home:
+            h += 1
+        else:
+            a += 1
+        goals.append(f"{h}:{a} <em>—</em> {g['who']} ({g['min'].rstrip('’')})")
+    caption = (f"{CREST}<em>{kicker(m, False, meta).replace(' · ', '. ')}</em>\n\n"
+               f"<b>\"{home}\" 🆚 \"{away}\"</b> <b>{m.score[0]}:{m.score[1]}</b>")
+    if goals:
+        caption += f"\n\n{em('goal')}<b>Голы</b>: " + ", ".join(goals)
+    return caption + "\n\nЛучший/Худший\n\n@FComo1907", png
+
+
+def mvp_post(m):
+    """MVP card for the Como player with the most goals (3 points) and assists (2) in this match; None if no one."""
+    import comocards
+
+    score = {}
+    for ev in m.data.get("keyEvents") or []:
+        typ = (ev.get("type") or {}).get("type", "")
+        if ("goal" not in typ and typ != "penalty---scored") or "own" in typ:
+            continue
+        if str((ev.get("team") or {}).get("id", "")) != COMO_ID:
+            continue
+        people = [p["athlete"]["displayName"] for p in ev.get("participants") or [] if p.get("athlete")]
+        for name, pts in zip(people, (3, 2)):
+            score[name] = score.get(name, 0) + pts
+    if not score:
+        return None
+    best = max(score, key=score.get)
+    png = comocards.mvp(best, name_ru(best, full=True), m.home["team"]["id"], m.away["team"]["id"], WORK / f"mvp_{m.id}.png")
+    if not png:
+        return None
+    return f"{CREST}<b>Лучший игрок матча — {name_ru(best, full=True)}</b>\n\n@FComo1907", png
+
+
+def late_minute(m):
+    """The clock minute in the second half (88 for "88'", 90 for "90'+3'"), else 0."""
+    if m.period != 2:
+        return 0
+    digits = re.match(r"\d+", m.clock or "")
+    return int(digits.group()) if digits else 0
 
 
 STATS = [("Владение", "possessionPct"), ("Удары", "totalShots"), ("В створ", "shotsOnTarget"),
@@ -455,8 +499,21 @@ async def run(event_id, league, dry):
         sent += 1
         if dry:
             print(f"--- message {sent}{' [photo ' + str(photo) + ']' if photo else ''}\n{text}\n")
+            return {}
+        return await tg.send(text, photo)
+
+    async def post_result(final):
+        # The owner: post the result ~2 minutes before the end (it rarely changes), fix it if a late goal comes.
+        if m.state.get("result") and m.state.get("result_score") == m.score:
             return
-        await tg.send(text, photo)
+        caption, png = result_post(m, dry, wait=final)
+        if m.state.get("result_msg") and not dry:
+            await tg.edit(m.state["result_msg"], caption, png)
+        else:
+            res = await send(caption, png)
+            m.state["result_msg"] = (res or {}).get("message_id")
+        m.state["result"], m.state["result_score"] = True, list(m.score)
+        m.save()
 
     m.refresh()
     if not dry:
@@ -491,7 +548,7 @@ async def run(event_id, league, dry):
         if not m.state["lineup"]:
             msg = lineup_msg(m)
             if msg:
-                await send(msg)
+                await send(*msg) if isinstance(msg, tuple) else await send(msg)
                 m.state["lineup"] = True
                 m.save()
         new = [ev for ev in m.data.get("keyEvents") or [] if str(ev.get("id")) not in m.state["posted"]]
@@ -500,11 +557,22 @@ async def run(event_id, league, dry):
                 await send(*msg) if isinstance(msg, tuple) else await send(msg)
             m.state["posted"] += [str(ev.get("id")) for ev in new]
             m.save()
-        if m.status.get("completed") or m.status.get("state") == "post":
-            if not m.state["result"]:
-                caption, png = result_post(m, dry)
-                await send(caption, png)
-                m.state["result"] = True
+        done = m.status.get("completed") or m.status.get("state") == "post"
+        # A cup tie level at 88' may go to extra time, so its result waits for the final whistle.
+        cup_draw = m.league == "ita.coppa_italia" and m.score[0] == m.score[1]
+        if not done and not m.state["result"] and late_minute(m) >= 88 and not cup_draw:
+            await post_result(final=False)
+        if done:
+            await post_result(final=True)
+            if not m.state.get("mvp"):
+                try:
+                    mvp = mvp_post(m)
+                except Exception as e:
+                    print("mvp card failed:", e, flush=True)
+                    mvp = None
+                if mvp:
+                    await send(*mvp)
+                m.state["mvp"] = True
                 m.save()
             if not m.state.get("stats"):
                 msg = stats_msg(m)

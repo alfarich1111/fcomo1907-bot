@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Playfair+Display:ital,wght@1,500&display=block">
+<style>
+  /* @FComo1907 result (owner's sample: Lens 1 - 9 Como, Champions League): a match photo on the left, a white panel
+     on the right with the competition logo, the home score, both crests around "финал", the away score. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: #fff; font-family: Montserrat, sans-serif; }
+  .photo { position: absolute; left: 0; top: 0; width: 690px; height: 1350px; object-fit: cover; }
+  .lines { position: absolute; left: 0; top: 0; width: 690px; height: 1350px; pointer-events: none; }
+  .panel { position: absolute; left: 676px; top: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 70% 20%, #ffffff, #e9eef6 70%, #dfe6f1); box-shadow: -10px 0 40px rgba(0,0,0,.35); }
+  .panel:before { content: ""; position: absolute; inset: 0; opacity: .5;
+    background: repeating-linear-gradient(120deg, transparent 0 38px, rgba(150,170,200,.12) 38px 40px); }
+  .col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
+  .comp { margin-top: 48px; height: 110px; width: 200px; object-fit: contain; }
+  .num { font: 900 330px/0.9 Montserrat; letter-spacing: -10px;
+    background: linear-gradient(170deg, #0a1d4a 30%, #1f5fc2); -webkit-background-clip: text; color: transparent; }
+  .n1 { margin-top: 70px; } .n2 { margin-top: 30px; }
+  .crest { width: 74px; height: 74px; object-fit: contain; }
+  .c1 { margin-top: 26px; }
+  .fin { font: italic 500 46px/1 'Playfair Display', serif; color: #0a1d4a; margin: 18px 0; }
+  .tag { position: absolute; bottom: 52px; left: 0; right: 0; text-align: center; font: 900 40px Montserrat; color: #0a1d4a; letter-spacing: -1px; }
+</style></head>
+<body>
+  <img class="photo" src="$photo" style="object-position:$photo_pos">
+  <svg class="lines" viewBox="0 0 690 1350"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5">
+    <path d="M-40 980 L120 860 L300 960 L260 1180 L40 1220 Z"/><path d="M200 1300 L360 1180 L520 1290"/></g></svg>
+  <div class="panel"><div class="col">
+    $comp
+    <div class="num n1">$score_h</div>
+    <img class="crest c1" src="$home_logo">
+    <div class="fin">$label</div>
+    <img class="crest" src="$away_logo">
+    <div class="num n2">$score_a</div>
+  </div><div class="tag">@FComo1907</div></div>
+</body></html>

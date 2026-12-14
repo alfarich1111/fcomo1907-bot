@@ -114,6 +114,16 @@ async def send(caption, photo=None, channel=None):
         return result
 
 
+async def edit(message_id, caption, photo=None, channel=None):
+    """Replace a posted message's caption (and photo), e.g. the early result card after a late goal."""
+    channel = channel or CHANNEL
+    async with client() as c:
+        c.parse_mode = "html"
+        file = fetch_photo(str(photo)) if photo else None
+        await c.edit_message(channel, int(message_id), caption, file=file)
+        print(json.dumps({"ok": True, "edited": message_id}), flush=True)
+
+
 async def cmd_post(caption_file, photo, channel=None):
     await send(Path(caption_file).read_text(encoding="utf-8").strip(), photo, channel)
 

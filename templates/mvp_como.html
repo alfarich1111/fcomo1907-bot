@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;1,900&display=block">
+<style>
+  /* @FComo1907 MVP of the match (owner's sample: Jacobo Ramon MVP, Juventus - Como): the player's club portrait in
+     black and white on a pale background, a huge italic navy "MVP", the name above it, both crests bottom right. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; font-family: Montserrat, sans-serif;
+    background: radial-gradient(ellipse at 50% 40%, #ffffff, #e4e7ec 75%, #cfd4dc); }
+  .frame { position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; border-left: 14px solid #0b1430;
+    border-right: 14px solid #0b1430; opacity: .9; clip-path: polygon(0 12%, 100% 0, 100% 88%, 0 100%); }
+  .ghost { position: absolute; left: -60px; top: 40px; font: italic 900 820px/1 Montserrat; color: transparent;
+    -webkit-text-stroke: 2px rgba(20,50,110,.18); letter-spacing: -30px; white-space: nowrap; }
+  .p { position: absolute; left: 50%; transform: translateX(-56%); top: 110px; width: 900px; filter: grayscale(1) contrast(1.08);
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 97%); }
+  .name { position: absolute; left: 470px; top: 600px; color: #0b1430; }
+  .name .f { font: 300 40px Montserrat; text-transform: uppercase; }
+  .name .l { font: italic 900 $last_fs/1 Montserrat; text-transform: uppercase; letter-spacing: -1px; }
+  .mvp { position: absolute; left: 330px; top: 700px; font: italic 900 290px/1 Montserrat; letter-spacing: -14px;
+    background: linear-gradient(160deg, #0b1d4d 40%, #2d6fd2 85%); -webkit-background-clip: text; color: transparent; }
+  .crests { position: absolute; right: 60px; bottom: 70px; display: flex; gap: 22px; align-items: center; }
+  .crests img { height: 92px; width: 92px; object-fit: contain; filter: grayscale(1) brightness(.25); }
+</style></head>
+<body>
+  <div class="frame"></div>
+  <div class="ghost">MVP</div>
+  <img class="p" src="$photo">
+  <div class="name"><div class="f">$first</div><div class="l">$last</div></div>
+  <div class="mvp">MVP</div>
+  <div class="crests"><img src="$home_logo"><img src="$away_logo"></div>
+</body></html>
