@@ -612,8 +612,8 @@ async def run(event_id, league, dry):
         if dry:
             print("match not finished yet; --dry only replays finished matches")
             return
-        # As fast as ESPN allows: the admins want every event in the channel right away.
-        time.sleep(8 if m.status.get("state") == "in" else 30)
+        # As fast as ESPN allows (the summary endpoint is cached for only 1 s): the owner wants every event at once.
+        time.sleep(3 if m.status.get("state") == "in" else 20)
 
 
 def main():
