@@ -237,3 +237,7 @@ The owner sent a sample (Fabregas on Cagliari: photo on the right, the quote in 
 - `bash cloud_setup.sh --posters`, then write work/quote.json = {"quote": "<one or two sentences of the quote in Russian, max ~250 characters>", "who": "Сеск Фабрегас", "photo": "<recent sharp photo of the speaker, face on the right half>", "photo_pos": "70% 25%"} and run `python comocards.py quote work/quote.json work/quote.png`. LOOK at it: the face must not be under the text; change photo_pos or the photo if it is.
 - Caption in the @ZZoneRM style: `<flag>Фабрегас: "<the main quote>"` (other quotes as more paragraphs if needed), then `@FComo1907`.
 The live commentary now makes the starting XI card, the result card (posted at ~88' and corrected if the score changes) and the MVP card itself (comocards.py); the match-day tasks don't post those.
+
+# @FComo1907: fewer press-conference posts (owner, 14 Dec 2026)
+
+«Поменьше пресс-конференций, у тебя слишком много». From now on, per match: at most ONE post from Fabregas' pre-match press conference and ONE from his post-match words, each as the quote card with the 2-3 strongest quotes in one caption. No separate posts for every quote, no posts with other coaches' or players' press conferences unless it is real news (an injury, a transfer, a conflict). Before posting, check `python recent_web.py 40`: if a press-conference post for this match (pre- or post-match) is already there, choose another topic.
