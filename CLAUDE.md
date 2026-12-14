@@ -261,3 +261,13 @@ The live commentary now makes the starting XI card, the result card (posted at ~
 - Player, coach and club names in bold the first time they appear; club names in straight quotes.
 - Signature back to the crest sticker + @FComo1907.
 - The short one-line news, the 📈 records and the result/lineup formats keep their shapes, but also get the bold headline.
+
+# @FComo1907: quotes as a Telegram quote block (owner, 14 Dec 2026)
+
+When someone is quoted (coach, player, director, president, journalist), write the speaker as a bold line ending with «говорит:» and put his words in a quote block:
+```
+<b>Карлальберто Луди говорит:</b>
+
+<blockquote>Пока делать выводы рано, мы ждём восстановления Мойзе, однако работа на трансферном рынке ведётся.</blockquote>
+```
+No quotation marks inside the block. A post may have the headline and a short intro paragraph before it, and several speakers, each with his own bold line and block. This also applies to the quote captions of the press-conference card.
