@@ -272,11 +272,24 @@ def event_msgs(m, events):
     return msgs
 
 
+def prepare_subs(m):
+    """Right after the lineup: render the sticker halves of every Como player in the squad (starters and bench),
+    so that a substitution sticker goes out at once during the match (the owner's request)."""
+    import subcard
+    squad = [p["athlete"]["displayName"] for r in m.data.get("rosters") or [] if str(r["team"]["id"]) == COMO_ID
+             for p in r.get("roster", []) if p.get("athlete")]
+    t = time.time()
+    n = subcard.prepare([(en, name_ru(en, full=True)) for en in squad], WORK / f"subs_{m.id}")
+    print(f"substitution stickers ready: {n} players in {int(time.time() - t)} s", flush=True)
+
+
 def sub_card(m, player_in, player_out, name_in, name_out):
     try:
         import subcard
         out = WORK / f"sub_{m.id}_{subcard.slug(player_in)}.webp"
-        return subcard.render(player_in, player_out, out, name_in, name_out)
+        # Prepared before kickoff: just paste the two halves; render from scratch only if one is missing.
+        return (subcard.compose(player_in, player_out, out, WORK / f"subs_{m.id}")
+                or subcard.render(player_in, player_out, out, name_in, name_out))
     except Exception as e:
         print("sub card failed:", e, flush=True)
         return None
@@ -558,6 +571,13 @@ async def run(event_id, league, dry):
                 await send(*msg) if isinstance(msg, tuple) else await send(msg)
                 m.state["lineup"] = True
                 m.save()
+        if not m.state.get("subs_ready") and m.state["lineup"] and m.data.get("rosters"):
+            try:
+                prepare_subs(m)
+            except Exception as e:
+                print("preparing substitution stickers failed:", e, flush=True)
+            m.state["subs_ready"] = True
+            m.save()
         new = [ev for ev in m.data.get("keyEvents") or [] if str(ev.get("id")) not in m.state["posted"]]
         if new:
             for msg in event_msgs(m, new):
