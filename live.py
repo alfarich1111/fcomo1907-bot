@@ -222,7 +222,7 @@ def event_msgs(m, events):
                                      "como": como_scored})
             msgs.append(f"{body}\n\n{m.footer(sc)}")
         elif typ == "substitution" and como and len(people) >= 2:
-            subs.setdefault(mn, []).append((name_ru(people[0], full=True), name_ru(people[1], full=True)))
+            subs.setdefault(mn, []).append((name_ru(people[0], full=True), name_ru(people[1], full=True), people[0], people[1]))
         elif typ == "yellow-card" and como and people:
             msgs.append(f"<b>{mn} | {em('yellow')} {name_ru(people[0])}</b>\n\n{m.footer()}")
         elif typ in ("red-card", "yellow-red-card") and people:
@@ -237,13 +237,29 @@ def event_msgs(m, events):
         elif typ == "start-2nd-half":
             msgs.append(f"<b>Второй тайм начался.</b>\n\n{m.footer()}")
     for mn, pairs in subs.items():
+        when = " в перерыве" if mn.startswith("45") or mn.startswith("46") else f" ({mn})"
+        # The owner's ON / OFF card, one picture per substitution; plain text if a portrait is missing.
+        cards = [sub_card(m, en_in, en_out, mn) for _, _, en_in, en_out in pairs]
+        if all(cards):
+            for (i, o, _, _), card in zip(pairs, cards):
+                msgs.append((f"<b>Замена{when}:</b>\n\n{em('out')} {o}\n{em('in')} {i}\n\n{m.footer()}", card))
+            continue
         n = len(pairs)
-        title = "Замена" if n == 1 else f"{['', '', 'Две', 'Три', 'Четыре', 'Пять'][min(n, 5)]} замены"
-        title += " в перерыве" if mn.startswith("45") or mn.startswith("46") else f" ({mn})"
-        outs = "\n".join(f"{em('out')} {o}" for _, o in pairs)
-        ins = "\n".join(f"{em('in')} {i}" for i, _ in pairs)
+        title = ("Замена" if n == 1 else f"{['', '', 'Две', 'Три', 'Четыре', 'Пять'][min(n, 5)]} замены") + when
+        outs = "\n".join(f"{em('out')} {p[1]}" for p in pairs)
+        ins = "\n".join(f"{em('in')} {p[0]}" for p in pairs)
         msgs.append(f"<b>{title}:</b>\n\n{outs}\n\n{ins}\n\n{m.footer()}")
     return msgs
+
+
+def sub_card(m, player_in, player_out, mn):
+    try:
+        import subcard
+        out = WORK / f"sub_{m.id}_{subcard.slug(player_in)}.png"
+        return subcard.render(player_in, player_out, mn, m.home["team"]["id"], m.away["team"]["id"], out)
+    except Exception as e:
+        print("sub card failed:", e, flush=True)
+        return None
 
 
 # ---------- result poster ----------
@@ -481,7 +497,7 @@ async def run(event_id, league, dry):
         new = [ev for ev in m.data.get("keyEvents") or [] if str(ev.get("id")) not in m.state["posted"]]
         if new:
             for msg in event_msgs(m, new):
-                await send(msg)
+                await send(*msg) if isinstance(msg, tuple) else await send(msg)
             m.state["posted"] += [str(ev.get("id")) for ev in new]
             m.save()
         if m.status.get("completed") or m.status.get("state") == "post":
