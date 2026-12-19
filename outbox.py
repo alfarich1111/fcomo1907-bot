@@ -3,7 +3,8 @@
 The Claude cloud routines can't reach Telegram directly, so they commit a post to branch
 claude/outbox as outbox/<name>.json:
   {"caption": "<HTML caption with <tg-emoji ...>>", "photo": "outbox/<name>.png" | "https://..." | "",
-   "channel": "CHELSI_CHELSEAUZ_CFCUZ"}   (channel is optional; default @FComo1907)
+   "channel": "CHELSI_CHELSEAUZ_CFCUZ", "edit": 123}   (channel is optional; default @FComo1907;
+  "edit" replaces the caption and photo of that already published message instead of posting a new one)
 This script posts every given JSON file in order, via tg.py (the owner's account).
 
 Usage: outbox.py outbox/a.json [outbox/b.json ...]
@@ -51,6 +52,9 @@ async def main(paths):
         caption = (post.get("caption") or "").strip()
         if not caption:
             print(f"{p}: empty caption, skipped")
+            continue
+        if post.get("edit"):
+            await tg.edit(post["edit"], caption, post.get("photo") or None, target(post))
             continue
         await tg.send(caption, stamped(post), target(post))
 
