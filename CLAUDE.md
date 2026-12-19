@@ -310,3 +310,14 @@ The owner forwarded three posts to Saved Messages and said «под такой �
 2. Starting XI (with the XI card): `<b>⚡️ СТАРТОВЫЙ СОСТАВ</b> ⚡️` (premium ⚡️ 5456140674028019486) and the signature. The live commentary does this.
 
 3. Man of the match (with the MVP card): `⚽️ <b>ТАСОС ДУВИКАС - ЛУЧШИЙ ИГРОК МАТЧА</b>` (premium ⚽️ 5228780769123538897), one line with his numbers («Греческий джокер набрал 1+1 и получил оценку 8.1.»), `👏 <b>Браво!</b>` (premium 👏 5471921242866981303) and the signature. The live commentary does this.
+
+# @FComo1907: only 3 posts a day, only reliable main news (owner, 19 Dec 2026)
+"kuniga faqat 3 ta post va juda ham ishonchli va asosiy yangiliklar bo'lsin." This overrides every older posting
+volume rule above (8 a day, more match posts on match day, rubrics, youth/women's filler):
+- At most 3 automatic news posts per Moscow day. The news routine runs at 09:00, 14:00 and 18:00 МСК, one post at
+  most each; the :30 match-day routine is switched off. Live match graphics (XI card, sub stickers, result, MVP) are separate.
+- Only the main Como news of the day: official club news, Fàbregas' key words, confirmed or top-source transfer
+  reports, injuries/squad news, big records. No small rumours, "club X is watching" filler, table or stats posts.
+- Only very reliable sources: the club, Gazzetta, Corriere dello Sport, Sky Sport Italia, DAZN, La Provincia di Como,
+  ANSA, Romano, Di Marzio, Schira, Moretto, Pedullà. Never aggregators (Fichajes.net, TMW-only, blogs, retellings).
+- Nothing passes → post nothing.
