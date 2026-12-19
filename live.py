@@ -425,7 +425,7 @@ def result_post(m, dry, wait=True):
             a += 1
         goals.append(f"{h}:{a} <em>—</em> {g['who']} ({g['min'].rstrip('’')})")
     caption = (f"{CREST}<em>{kicker(m, False, meta).replace(' · ', '. ')}</em>\n\n"
-               f"<b>\"{home}\" 🆚 \"{away}\"</b> <b>{m.score[0]}:{m.score[1]}</b>")
+               f"<b>«{home}» 🆚 «{away}»</b> <b>{m.score[0]}:{m.score[1]}</b>")
     if goals:
         caption += f"\n\n{em('goal')}<b>Голы</b>: " + ", ".join(goals)
     return caption + f"\n\n<b>Лучший/Худший?</b>\n\n{CREST} @FComo1907", png
@@ -510,9 +510,22 @@ def match_photo(m):
 
 # ---------- runner ----------
 
+POSTERS_FILE = HERE / "data" / "posters_only.txt"
+
+
+def posters_only(event_id):
+    """Matches the owner comments themselves: we post only the graphics (XI, sub stickers, result, MVP)."""
+    if not POSTERS_FILE.exists():
+        return False
+    return event_id in {ln.split("#")[0].strip() for ln in POSTERS_FILE.read_text(encoding="utf-8").splitlines()}
+
+
 async def run(event_id, league, dry):
     m = Match(event_id, league)
     sent = 0
+    posters = posters_only(str(event_id))
+    if posters:
+        print("posters only: the owner writes the goals and the rest", flush=True)
 
     async def send(text, photo=None):
         nonlocal sent
@@ -581,6 +594,8 @@ async def run(event_id, league, dry):
         new = [ev for ev in m.data.get("keyEvents") or [] if str(ev.get("id")) not in m.state["posted"]]
         if new:
             for msg in event_msgs(m, new):
+                if posters and not (isinstance(msg, tuple) and msg[1]):
+                    continue  # still run event_msgs: it tracks the score and scorers for the result card
                 await send(*msg) if isinstance(msg, tuple) else await send(msg)
             m.state["posted"] += [str(ev.get("id")) for ev in new]
             m.save()
@@ -602,7 +617,7 @@ async def run(event_id, league, dry):
                 m.state["mvp"] = True
                 m.save()
             if not m.state.get("stats"):
-                msg = stats_msg(m)
+                msg = None if posters else stats_msg(m)
                 if msg:
                     await send(msg)
                 m.state["stats"] = True
