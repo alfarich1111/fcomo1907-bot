@@ -96,7 +96,7 @@ def shot(player_in, player_off, name_in, name_off, png):
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "sub.html"
         f.write_text(page, encoding="utf-8")
-        subprocess.run([poster.browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1080,1350",
+        subprocess.run([poster.browser(), "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=1080,1350",
                         "--force-device-scale-factor=1", "--virtual-time-budget=8000", f"--screenshot={Path(png).resolve()}",
                         f.as_uri()], check=True, capture_output=True, timeout=120)
     return True
