@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&family=Playfair+Display:wght@500&family=Raleway:wght@400;500;600&display=block">
+<style>
+  /* @FComo1907 starting XI, owner's sample of 19 Dec 2026 (the club's "Starting XI" story, Milan - Como):
+     a dark moody photo of a player on the left, both crests on top, a big gold serif "XI" crossed by a white script
+     word, gold rules with a flourish, the XI as "number  NAME" in wide-spaced capitals, the bench in small caps. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b16; font-family: Raleway, sans-serif;
+    font-variant-numeric: lining-nums; }
+  .photo { position: absolute; inset: 0; background: url("$photo") $photo_pos / cover no-repeat;
+    filter: grayscale(.35) brightness(.62) contrast(1.08); }
+  .cut { position: absolute; left: -250px; top: 150px; width: 1050px; filter: grayscale(.45) brightness(.72) contrast(1.12);
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 88%), linear-gradient(to left, transparent 0, #000 45%);
+    -webkit-mask-composite: source-in; }
+  .lights { position: absolute; inset: 0;
+    background: radial-gradient(circle at 12% 7%, rgba(200,215,240,.35) 0 14px, transparent 60px),
+                radial-gradient(circle at 30% 4%, rgba(200,215,240,.25) 0 10px, transparent 50px),
+                radial-gradient(circle at 88% 14%, rgba(200,215,240,.32) 0 16px, transparent 70px),
+                radial-gradient(circle at 96% 22%, rgba(200,215,240,.22) 0 10px, transparent 50px),
+                radial-gradient(circle at 74% 20%, rgba(200,215,240,.18) 0 8px, transparent 40px),
+                radial-gradient(ellipse 120% 45% at 50% 0%, rgba(90,115,160,.45), transparent 70%); }
+  .shade { position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(7,11,22,.15) 0%, rgba(7,11,22,.25) 30%, rgba(7,11,22,.78) 58%, #070b16 92%),
+                linear-gradient(to right, rgba(7,11,22,.35), transparent 50%); }
+  .crests { position: absolute; top: 120px; left: 0; right: 0; display: flex; justify-content: center; gap: 34px; }
+  .crests img { height: 118px; width: 118px; object-fit: contain; filter: grayscale(1) brightness(2.6) drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  .title { position: absolute; top: 270px; left: 0; right: 0; height: 290px; text-align: center; }
+  .xi { font: 600 300px/1 'Cormorant Garamond', serif; letter-spacing: -6px;
+    background: linear-gradient(170deg, #f3dc9a 10%, #c9a253 45%, #8d6a2a 80%); -webkit-background-clip: text; color: transparent; }
+  .script { position: absolute; left: 0; right: 0; top: 70px; font: $script_fs/1 'Great Vibes', cursive; color: #fff;
+    text-shadow: 0 3px 14px rgba(0,0,0,.55); transform: rotate(-6deg); }
+  .rule { position: absolute; left: 150px; right: 150px; height: 26px; display: flex; align-items: center; gap: 18px; }
+  .rule i { flex: 1; height: 2px; background: linear-gradient(to right, transparent, #c9a253 25%, #c9a253 75%, transparent); }
+  .rule b { color: #c9a253; font: 500 30px/1 'Cormorant Garamond', serif; letter-spacing: 4px; }
+  .r1 { top: 610px; }
+  .list { position: absolute; top: 665px; left: 150px; right: 60px; }
+  .row { display: flex; align-items: baseline; height: $row_h; }
+  .num { width: 118px; font: 500 54px/1 'Playfair Display', serif; color: #d6b062; }
+  .name { font: 500 $name_fs/1 Raleway; color: #f4f5f8; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
+  .r2 { top: $r2_top; }
+  .subs { position: absolute; top: $subs_top; left: 168px; right: 120px; }
+  .subs .h { font: 600 38px/1 Raleway; color: #d6b062; letter-spacing: .25em; margin-bottom: 14px; }
+  .subs .t { font: 400 29px/1.32 Raleway; color: rgba(225,228,236,.82); text-transform: uppercase; }
+  .sig { position: absolute; bottom: 70px; left: 0; right: 0; text-align: center; color: #fff;
+    font: 600 42px/1 Raleway; letter-spacing: .06em; opacity: .9; }
+</style></head>
+<body>
+  $bg
+  <div class="lights"></div>
+  <div class="shade"></div>
+  <div class="crests"><img src="$home_logo"><img src="$away_logo"></div>
+  <div class="title"><div class="xi">XI</div><div class="script">$script</div></div>
+  <div class="rule r1"><i></i><b>❧</b><i></i></div>
+  <div class="list">$rows</div>
+  <div class="rule r2"><i></i><b>❧</b><i></i></div>
+  <div class="subs">$subs</div>
+  <div class="sig">@FComo1907</div>
+</body></html>
