@@ -549,6 +549,7 @@ async def run(event_id, league, dry):
         m.save()
 
     m.refresh()
+    meta = {}
     if not dry:
         # The cloud match-day routine can ship extra Russian names / team forms with the match meta.
         meta = remote_meta(m.id)
@@ -578,6 +579,9 @@ async def run(event_id, league, dry):
             print("refresh failed:", e, flush=True)
             time.sleep(30)
             continue
+        if not m.state["lineup"] and meta.get("lineup_posted") and m.data.get("rosters"):
+            m.state["lineup"] = True  # an admin already posted the XI by hand: go on with the subs and events
+            m.save()
         if not m.state["lineup"]:
             msg = lineup_msg(m)
             if msg:

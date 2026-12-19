@@ -34,9 +34,11 @@ def shot(template, values, out, size="1080,1350"):
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "card.html"
         f.write_text(page, encoding="utf-8")
-        subprocess.run([poster.browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size={size}",
+        subprocess.run([poster.browser(), "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--window-size={size}",
                         "--force-device-scale-factor=1", "--virtual-time-budget=10000", f"--screenshot={out}", f.as_uri()],
                        check=True, capture_output=True, timeout=180)
+    if not out.exists() or out.stat().st_size == 0:
+        raise RuntimeError(f"the browser wrote no {out.name}")
     return out
 
 
