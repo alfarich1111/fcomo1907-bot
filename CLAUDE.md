@@ -320,4 +320,8 @@ volume rule above (8 a day, more match posts on match day, rubrics, youth/women'
   reports, injuries/squad news, big records. No small rumours, "club X is watching" filler, table or stats posts.
 - Only very reliable sources: the club, Gazzetta, Corriere dello Sport, Sky Sport Italia, DAZN, La Provincia di Como,
   ANSA, Romano, Di Marzio, Schira, Moretto, Pedullà. Never aggregators (Fichajes.net, TMW-only, blogs, retellings).
-- Nothing passes → post nothing.
+- Nothing passes → post nothing. UPDATE 23 Dec 2026 (owner: "nimaga postlar chiqmadi"): aim for 3 posts EVERY day.
+  Search deeply each run (club site, Sky, Gazzetta, La Provincia di Como, Corriere dello Sport, the named journalists).
+  If there is no fresh breaking news, post the strongest reliable Como story of the last 48 h not yet in the channel:
+  a club interview or official video/article, a player's interview in a top outlet, an injury/return update, a
+  meaningful record or milestone, a preview of the next match. Still never fabricate, never use weak sources, never repeat.
