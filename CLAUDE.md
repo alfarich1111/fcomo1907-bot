@@ -325,3 +325,7 @@ volume rule above (8 a day, more match posts on match day, rubrics, youth/women'
   If there is no fresh breaking news, post the strongest reliable Como story of the last 48 h not yet in the channel:
   a club interview or official video/article, a player's interview in a top outlet, an injury/return update, a
   meaningful record or milestone, a preview of the next match. Still never fabricate, never use weak sources, never repeat.
+- UPDATE 26 Dec 2026 (owner: "kuniga 3 ta post"): the routine itself makes 3 posts every Moscow day. Posts the owner
+  orders by hand in a local session are extra: their posted_log line ends with " [manual]" and they do NOT count
+  toward the routine's 3. Always add " [manual]" to the log line of a post made on the owner's request.
+
