@@ -197,7 +197,7 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
     const bm = new THREE.MeshLambertMaterial({ color: '#0b3a75' }), bf = new THREE.MeshLambertMaterial({ map: bt, emissive: '#ffffff', emissiveMap: bt, emissiveIntensity: .25 });
     const ba = mesh(new THREE.BoxGeometry(W, bh, 16), [bm, bm, bm, bm, bf, bm], false, false); ba.position.set(0, bh / 2 - .5, 4); gate.add(ba);
     gate.position.set(0, LAKE_Y, -330); Object.assign(gate.userData, { w: b.max.x - b.min.x, y: LAKE_Y + bh - .1, plate: [W, bh] }); scene.add(gate);
-    upd.push(({ t, b, lakeside, free }) => { gate.rotation.y = lakeside ?? t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1 && (free || t < 20 || t > 60); }); // out of sight behind the Distinti banners
+    upd.push(({ t, b, lakeside, free }) => { gate.rotation.y = lakeside ?? t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1 && (free || t < 20 || b[6] > 0); }); // out of sight behind the Distinti banners
   }
 
   // ---- seaplane of the Aero Club

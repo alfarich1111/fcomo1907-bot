@@ -20,10 +20,12 @@ function topView({ renderer, scene }, half, n, thin) {
 }
 
 /** name, x, z, height above the floor, yaw, pitch */
+const LAKE = ['С озера', 30, -430, 5, 186, 5], SKY = ['С высоты', -190, 170, 105, 48, -22];
 export const SPOTS = [
-  ['Газон', 25, 0, EYE, 270, 7], ['11 метров', 41.5, 0, EYE, 90, 4], ['Скамейка', -13, 38.7, EYE, 4, 1], ['Curva Ovest', -78, 5, EYE, 92, -9], ['Distinti', -6, -54, EYE, 178, 2],
-  ['Главная трибуна', 1, 51, EYE, 0, -8], ['Curva Monumento', 0, 0, EYE, 268, -6], ['С озера', 30, -430, 5, 186, 5], ['С высоты', -190, 170, 105, 48, -22],
+  ['Газон', 28, 0, EYE, 270, 7], ['11 метров', 41.5, 0, EYE, 90, 4], ['Скамейка', -13, 38.7, EYE, 4, 1], ['Curva Ovest', -78, 5, EYE, 92, -9], ['Distinti', -6, -54, EYE, 178, 2],
+  ['Главная трибуна', 1, 51, EYE, 0, -8], ['Curva Monumento', 0, 0, EYE, 268, -6], LAKE, SKY,
 ];
+export const CHANNEL_SPOTS = [['Год канала', 56, 0, 17.4, 90, 9.6], ['По месяцам', -46, 0, 20, 90, 0], ['Лучшие посты', -1, 28, 14, 0, -6], ['Подписчики', -4, 0, 20, 270, -2.2], ['График с газона', -30, 4, EYE, 90, 9], LAKE, SKY];
 
 export function createWalk(T, calm) {
   const fine = topView(T, 220, 1100, true), wide = topView(T, 1500, 1024, false), floor = (x, z) => {
@@ -39,7 +41,7 @@ export function createWalk(T, calm) {
     trip = { a: [w.x, w.y, w.z, w.yaw, w.pitch], b: [x, y, z, w.yaw + turn(w.yaw, yaw), pitch], q: 0, d: calm ? .001 : clamp(.7 + d / 75, .9, 4), up: d > 25 ? Math.min(38, d * .13) : 0, land: y - floor(x, z) < 3 };
     if (mark) { ring.position.set(x, floor(x, z) + .1, z); ring.visible = true; }
   };
-  w.spot = (i, night) => { let [n, x, z, h, yaw, pitch] = SPOTS[i]; if (night && n === 'С озера') { z = -1060; pitch = 10; } // far enough to have "2027" over the stadium
+  w.spot = (spot, night) => { let [n, x, z, h, yaw, pitch] = spot; if (night && n === 'С озера') { z = -1060; pitch = 10; } // far enough to have "2027" over the stadium
     w.fly(x, floor(x, z) + h, z, yaw, pitch); };
   /** Fly to the point under the finger; in the stands turn to face the pitch, as from that seat. */
   w.tap = (nx, ny) => {

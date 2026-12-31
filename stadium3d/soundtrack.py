@@ -8,12 +8,14 @@ import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 
-SR, DUR = 48000, 76.0
+SR, DUR = 48000, 107.5
 N = int(SR * DUR)
 rng = np.random.default_rng(1907)
 dry, wet = np.zeros((N, 2)), np.zeros((N, 2))
 SONG = sys.argv[2] if len(sys.argv) > 2 else None
-EDGE = [0, 9.0, 18.6, 27.2, 34.6, 44.8, 55.4, 62.4, 67.6, 76.0]
+EDGE = [0, 9.0, 18.6, 27.2, 34.6, 44.8, 55.4, 61.6, 71.5, 80.6, 88.3, 93.9, 99.1, 107.5]
+KIND = [0, 1, 2, 3, 4, 5, 6, 2, 4, 3, 6, 7, 8]                             # which arrangement every part of the film uses
+FIN = 93.9                                                             # the finale begins
 D, A, B, G = "D", "A", "B", "G"
 BARS = [[(D, 4), (G, 4), (B, 4), (A, 3)], [(D, 4), (A, 4), (B, 4), (G, 4)], [(D, 4), (A, 4), (G, 4), (A, 2)], [(B, 4), (G, 4), (A, 4)],
         [(D, 4), (A, 4), (B, 4), (G, 5)], [(B, 4), (G, 4), (D, 4), (A, 4), (A, 2)], [(G, 4), (D, 4), (A, 4)], [(G, 4), (A, 4)], [(D, 4), (G, 4), (D, 6)]]
@@ -134,13 +136,13 @@ def crowd():
     n = np.stack([filt(rng.normal(size=N), "bandpass", [280, 900]) * 1.0 + filt(rng.normal(size=N), "bandpass", [900, 2300]) * .55 for _ in range(2)], 1)
     t = np.arange(N) / SR
     slow = np.interp(t, np.arange(0, DUR + 1, .17), 1 + .28 * filt(rng.normal(size=int((DUR + 1) / .17) + 1), "lowpass", SR * .2))
-    pts = [(0, 0), (4.5, 0), (8, .30), (18.2, .26), (19.6, .75), (22, .34), (34, .28), (44, .32), (55, .30), (57.6, .62), (59.4, .95), (62, .45), (66.5, .4), (68, 1.0), (71, .75), (74.5, .35), (76, 0)]
+    pts = [(0, 0), (4.5, 0), (8, .30), (18.2, .26), (19.6, .75), (22, .34), (34, .28), (44, .32), (55, .30), (57.6, .62), (59.4, .95), (62, .45), (71, .36), (72.5, .7), (76, .4), (88.8, .35), (90.8, .8), (93.5, .45), (98, .4), (99.5, 1.0), (102.5, .75), (106, .35), (107.5, 0)]
     return n * (slow * np.interp(t, *zip(*pts)))[:, None] * .030
 
 
 # ---- music
-for si, bars in enumerate([] if SONG else BARS):
-    t0, t1 = EDGE[si], EDGE[si + 1]
+for part, si in enumerate([] if SONG else KIND):
+    bars, t0, t1 = BARS[si], EDGE[part], EDGE[part + 1]
     beat = (t1 - t0) / sum(b for _, b in bars)
     t, k = t0, 0
     bright = [900, 1500, 1800, 1700, 2100, 1300, 2300, 1700, 3000][si]
@@ -196,7 +198,7 @@ for si, bars in enumerate([] if SONG else BARS):
             bell(m, t0 + q * beat, .085 if si != 8 else .11, (-.25, .25)[int(q) % 2])
 
 # ---- picture-locked sound
-for s in EDGE[1:7]:
+for s in EDGE[1:7] + [64.0, 71.5, 81.0, 89.0]:
     noise_sweep(s - 1.7, 1.75, 260, 3400, .30)
     boom(s, .20)
 noise_sweep(4.6, 3.6, 300, 1500, .24, up=False)                        # over the letters and up to the stand
@@ -205,22 +207,25 @@ prop = np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(x, [0, 2.2, 3.0, 5.2], [92
 put(filt(prop, "lowpass", 620) * np.exp(-((x - 2.5) / 1.1) ** 2), 4.6, .055, .2, .3)
 sea = np.stack([filt(rng.normal(size=int(7 * SR)), "bandpass", [180, 1100]) for _ in range(2)], 1); u = tone(7)
 put(sea * (np.interp(u, [0, .4, 4, 7], [.4, 1, .8, 0]) * (.55 + .45 * np.sin(2 * np.pi * .42 * u) ** 2))[:, None], 0, .050, rev=.1)
-for i in range(420):                                                   # seats flipping in the mosaic
-    s = tone(.03); put(filt(rng.normal(size=len(s)), "bandpass", [1100, 4200]) * np.exp(-s * 170), 18.9 + 1.9 * rng.beta(1.6, 1.8), .045 * rng.uniform(.4, 1), rng.uniform(-.9, .9), .2)
+for i in range(840):                                                   # seats flipping in the mosaic
+    s = tone(.03); put(filt(rng.normal(size=len(s)), "bandpass", [1100, 4200]) * np.exp(-s * 170), (18.9, 89.0)[i % 2] + 1.9 * rng.beta(1.6, 1.8), .045 * rng.uniform(.4, 1), rng.uniform(-.9, .9), .2)
 for i in range(6):                                                     # banners unrolling
     noise_sweep(34.7 + i * .28, .8, 900, 300, .09, up=False)
+    noise_sweep(80.7 + i * .28, .8, 900, 300, .09, up=False)
+for i in range(12):                                                    # months growing
+    keys(66 + [0, 2, 4, 7, 9][i % 5] + 12 * (i // 5), 71.7 + i * .075, .02, -.8 + .145 * i, .5)
 for i in range(3):                                                     # stone numerals landing
     boom(44.8 + i * 1.5 + .32, .30, 52, 5, .5)
 for i in range(4):                                                     # scorers rising
     for g in range([23, 15, 12, 10][i]):
         keys(74 + [0, 2, 4, 7, 9][g % 5] + 12 * (g // 10), 55.75 + i * .32 + 1.5 * (1 - (1 - (g + 1) / [23, 15, 12, 10][i]) ** (1 / 3)), .012, -.6 + .4 * i, .35)
-noise_sweep(62.6, 5.0, 180, 5200, .34)                                 # drones: "2026" becomes "2027"
-boom(67.5 if SONG else 67.6, .32, 40, 1.9, .9)
+noise_sweep(FIN + .2, 5.0, 180, 5200, .34)                                 # drones: "2026" becomes "2027"
+boom(FIN + (5.1 if SONG else 5.2), .32, 40, 1.9, .9)
 for i in range(40):                                                    # fireworks: thump, then crackle
-    t = 62.4 + 3.4 + i * .26 + rng.random() * .2 + .35
-    if t > 75:
+    t = FIN + 3.4 + i * .26 + rng.random() * .2 + .35
+    if t > DUR - 1:
         break
-    p, g = rng.uniform(-.8, .8), rng.uniform(.5, 1) * (.6 if t < 67.4 else 1)
+    p, g = rng.uniform(-.8, .8), rng.uniform(.5, 1) * (.6 if t < FIN + 5 else 1)
     boom(t, .085 * g, rng.uniform(48, 70), 6, .8)
     for _ in range(26):
         s = tone(.02); put(filt(rng.normal(size=len(s)), "highpass", 2600) * np.exp(-s * 260), t + .35 + rng.gamma(2, .22), .030 * g * rng.uniform(.3, 1), np.clip(p + rng.normal() * .2, -1, 1), .35)
@@ -235,7 +240,7 @@ mix = filt(dry + rev * .75, "highpass", 34)
 if SONG:
     song = wavfile.read(SONG)[1] / 32768 * 10 ** (-5.6 / 20)
     # first drop (32.0 s in the song) on the scoreboard, second drop (176.0 s) on the finished "2027"; joined on a beat under the boom
-    A, CUT, B, X = 23.0, 62.5, 171.0, int(.03 * SR)
+    A, CUT, B, X = 23.0, 94.0, 171.0, int(.03 * SR)
     i, a, b = int(CUT * SR), int(A * SR), int(B * SR)
     bed = np.zeros((N, 2)); up = np.sin(np.linspace(0, np.pi / 2, 2 * X))[:, None]
     bed[:i + X] = song[a:a + i + X]; bed[i - X:i + X] *= up[::-1]
@@ -253,7 +258,7 @@ if SONG:
 mix += .55 * filt(mix, "highpass", 700, 1) + .8 * filt(mix, "highpass", 2600, 1)       # small speakers need the top end
 mix = np.tanh(mix / np.percentile(np.abs(mix), 99.9) * .8)
 t = np.arange(N) / SR
-mix *= (np.interp(t, [0, .25, 74.2, 76], [0, 1, 1, 0]))[:, None]
+mix *= (np.interp(t, [0, .25, DUR - 1.8, DUR], [0, 1, 1, 0]))[:, None]
 mix *= .84 / np.abs(mix).max()
 wavfile.write(sys.argv[1], SR, (mix * 32767).astype(np.int16))
 print("peak %.2f rms %.1f dB" % (np.abs(mix).max(), 20 * np.log10(np.sqrt((mix ** 2).mean()))))

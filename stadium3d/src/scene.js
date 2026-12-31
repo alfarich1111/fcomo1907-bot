@@ -14,7 +14,7 @@ import { LABELS } from './tour.js';
 
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
-export async function createTour(canvas, { width, height, px = 1, samples = 4, shadow = 4096, bloom = true, preserve = false, refl = 640, woods = 9500 }) {
+export async function createTour(canvas, { width, height, px = 1, samples = 4, shadow = 4096, bloom = true, preserve = false, refl = 640, woods = 9500, glow = 1 }) {
   await Promise.all(assets.fonts.map((f) => new FontFace('Sofia Sans Extra Condensed', `url(data:font/woff2;base64,${f.src})`, { weight: String(f.weight), unicodeRange: f.range }).load().then((x) => document.fonts.add(x))));
   const img = { crests: {}, cards: {} };
   await Promise.all(['crests', 'cards'].flatMap((g) => Object.entries(assets[g]).map(async ([k, v]) => { img[g][k] = await image(v); })));
@@ -32,7 +32,7 @@ export async function createTour(canvas, { width, height, px = 1, samples = 4, s
 
   const rt = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(width, height); composer.addPass(new RenderPass(scene, camera));
-  const bp = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), .3, .6, 1.0); if (bloom) composer.addPass(bp); composer.addPass(new OutputPass());
+  const bp = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), .3, .6, 1.0); { const full = bp.setSize.bind(bp); bp.setSize = (w, h) => full(w * glow, h * glow); bp.setSize(width, height); } if (bloom) composer.addPass(bp); composer.addPass(new OutputPass());
 
   const setPose = ([x, y, z, yaw, pitch, fov], dyaw = 0, dpitch = 0, near = 1) => {
     camera.position.set(x, y, z); camera.rotation.set((pitch + dpitch) * Math.PI / 180, -(yaw + dyaw) * Math.PI / 180, 0);
@@ -60,7 +60,7 @@ export function drawHud(x, w, h, t) {
   LABELS.forEach(([a, b], i) => {
     const v = smooth(a, a + .45, t) * (1 - smooth(b - .4, b, t)); if (v <= 0) return; const dx = (1 - v) * -46 * u;
     x.save(); x.globalAlpha = v; const g = x.createLinearGradient(0, 0, 0, 230 * u); g.addColorStop(0, 'rgba(4,16,40,.62)'); g.addColorStop(1, 'rgba(4,16,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, 230 * u);
-    x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = F(86 * u); x.fillText(PLACES[i], 54 * u + dx, 122 * u); x.textAlign = 'right'; x.font = F(52 * u, 600); x.fillStyle = 'rgba(255,255,255,.82)'; x.fillText(`${i + 1} из 6`, w - 54 * u, 122 * u); x.restore();
+    x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = F(86 * u); x.fillText(PLACES[i], 54 * u + dx, 122 * u); x.textAlign = 'right'; x.font = F(52 * u, 600); x.fillStyle = 'rgba(255,255,255,.82)'; x.fillText(`${i + 1} из ${PLACES.length}`, w - 54 * u, 122 * u); x.restore();
   });
   x.save(); x.globalAlpha = .85 * smooth(1, 2, t); x.fillStyle = '#fff'; x.textAlign = 'right'; x.shadowColor = 'rgba(0,10,30,.65)'; x.shadowBlur = 12 * u; x.font = F(42 * u, 600); x.fillText('@FComo1907', w - 50 * u, h - 46 * u); x.restore();
 }

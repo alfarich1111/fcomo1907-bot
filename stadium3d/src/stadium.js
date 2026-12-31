@@ -94,15 +94,16 @@ export function buildStadium(scene, data) {
     const pics = [
       bitmap(cols, rows, (x, w, h) => { x.fillStyle = '#fff'; const s = 1.72; big(x, '1', 18, 25.5, 29, s); big(x, '9', 44, 25.5, 29, s); big(x, '0', 106, 25.5, 29, s); big(x, '7', 132, 25.5, 29, s); x.fillStyle = '#f00'; x.fillRect(61, 3, 28, 24); x.fillStyle = '#fff'; x.fillRect(72, 3, 6, 24); x.fillRect(61, 13, 28, 4); }),
       bitmap(cols, rows, (x, w, h) => { x.fillStyle = '#fff'; big(x, '77', w / 2, 28.4, 38, 1.95); }),
+      bitmap(cols, rows, (x, w, h) => { x.fillStyle = '#fff'; ['1', '5', '0', '9'].forEach((d, i) => big(x, d, w / 2 + [-29, -10.5, 9, 28.5][i], 26.5, 31, 1.2)); }),
     ];
     const seat = (u, r, i) => { const c = Math.min(cols - 1, Math.floor(u / pitch)), a = c % 30; if (a === 0 || a === 29) return 0; if (r > 2 && r < 7 && (Math.abs(c - 30) < 4 || Math.abs(c - 60) < 4 || Math.abs(c - 90) < 4 || Math.abs(c - 120) < 4)) return 0; return { c, r }; };
     const t = terrace([[x0, zW], [x0, -zW]], [[xb, zW], [xb, -zW]], rows, y0, yT, { seat, gap: pitch, lip: 1.5, tread: '#d8d6cf', riser: '#bdbab2' });
     G.add(mesh(t.geo, conc));
     for (const c of [30, 60, 90, 120]) { const z = zW - c * pitch; solid.push(box(3.2, 2.1, 3.6, x0 - 3.9, y0 + 2.2, z, '#dad8d1')); solid.push(box(.1, 1.7, 2.6, x0 - 2.26, y0 + 2.2, z, '#23262b')); }
-    const n = t.seats.length, g = seatGeo(true), cA = new Float32Array(n * 3), cB = new Float32Array(n * 3), dl = new Float32Array(n), C = new THREE.Color(), pal = { 1: '#1457b8', 2: '#ffffff', 3: '#d81f30' };
+    const n = t.seats.length, g = seatGeo(true), cA = new Float32Array(n * 3), cB = new Float32Array(n * 3), cC = new Float32Array(n * 3), dl = new Float32Array(n), C = new THREE.Color(), pal = { 1: '#1457b8', 2: '#ffffff', 3: '#d81f30' };
     const im = new THREE.InstancedMesh(g, null, n), o = new THREE.Object3D();
-    t.seats.forEach((s, i) => { const { c, r } = s[4], k = (rows - 1 - r) * cols + c, f = .94 + R() * .1; o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; o.updateMatrix(); im.setMatrixAt(i, o.matrix); C.set(pal[pics[0][k]]).multiplyScalar(f).toArray(cA, i * 3); C.set(pal[pics[1][k]]).multiplyScalar(f).toArray(cB, i * 3); dl[i] = c / cols * .62 + r / rows * .16 + R() * .06; });
-    g.setAttribute('cA', new THREE.InstancedBufferAttribute(cA, 3)); g.setAttribute('cB', new THREE.InstancedBufferAttribute(cB, 3)); g.setAttribute('dl', new THREE.InstancedBufferAttribute(dl, 1));
+    t.seats.forEach((s, i) => { const { c, r } = s[4], k = (rows - 1 - r) * cols + c, f = .94 + R() * .1; o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3]; o.updateMatrix(); im.setMatrixAt(i, o.matrix); C.set(pal[pics[0][k]]).multiplyScalar(f).toArray(cA, i * 3); C.set(pal[pics[1][k]]).multiplyScalar(f).toArray(cB, i * 3); C.set(pal[pics[2][k]]).multiplyScalar(f).toArray(cC, i * 3); dl[i] = c / cols * .62 + r / rows * .16 + R() * .06; });
+    g.setAttribute('cA', new THREE.InstancedBufferAttribute(cA, 3)); const at = [cB, cC].map((v) => new THREE.InstancedBufferAttribute(v, 3)); g.setAttribute('cB', at[0]); ovest.picture = (i) => { if (g.attributes.cB !== at[i]) g.setAttribute('cB', at[i]); }; g.setAttribute('dl', new THREE.InstancedBufferAttribute(dl, 1));
     ovest.flip = { value: 0 }; ovest.glow = { value: 0 };
     const m = new THREE.MeshLambertMaterial(); m.onBeforeCompile = (s) => {
       s.uniforms.uFlip = ovest.flip; s.uniforms.uGlow = ovest.glow;
