@@ -1,4 +1,4 @@
-"""Soundtrack of the Stamford Bridge film: a given 120 bpm song (48 kHz stereo) with stadium sounds under it, all synthesised here.
+"""Soundtrack of the Stamford Bridge film: the song (48 kHz stereo) with stadium sounds under it, all synthesised here.
 Usage: python soundtrack.py film.wav song.wav page.wav
 page.wav goes on after the film with the whole song, for the free walk."""
 import sys
@@ -72,7 +72,7 @@ def crowd():
     n = np.stack([filt(rng.normal(size=N), "bandpass", [280, 900]) + filt(rng.normal(size=N), "bandpass", [900, 2300]) * .55 for _ in range(2)], 1)
     t = np.arange(N) / SR
     slow = np.interp(t, np.arange(0, DUR + 1, .17), 1 + .28 * filt(rng.normal(size=int((DUR + 1) / .17) + 1), "lowpass", SR * .2))
-    pts = [(0, 0), (5.5, 0), (8.6, .32), (18.4, .28), (20, .8), (22, .36), (34, .30), (44, .34), (55, .32), (57.6, .65), (59.4, 1), (62, .45), (71, .36), (72.7, .7), (76, .4), (88.6, .35), (90.6, .85), (93.5, .45), (98, .4), (99.5, 1), (102.5, .75), (106, .35), (107.5, 0)]
+    pts = [(0, 0), (5.5, 0), (8.6, .32), (18.4, .28), (20, .8), (22, .36), (34, .30), (44, .34), (55, .32), (57.6, .65), (59.4, 1), (62, .45), (71, .36), (72.7, .7), (76, .4), (88.6, .35), (90.6, .85), (93.5, .45), (99.4, .4), (100.7, 1), (103.2, .75), (106, .35), (107.5, 0)]
     return n * (slow * np.interp(t, *zip(*pts)))[:, None] * .032
 
 
@@ -97,13 +97,13 @@ for i in range(3):                                                     # the coa
 for i, n in enumerate(GOALS):                                          # scorers rising, a note for every goal
     for g in range(n):
         keys(74 + [0, 2, 4, 7, 9][g % 5] + 12 * (g // 10), 55.75 + i * .32 + 1.5 * (1 - (1 - (g + 1) / n) ** (1 / 3)), .012, -.6 + .4 * i, .35)
-noise_sweep(FIN + .2, 5.0, 180, 5200, .34)                             # drones: "2026" becomes "2027"
-boom(FIN + 5.1, .32, 40, 1.9, .9)
+noise_sweep(FIN + .2, 6.2, 180, 5200, .34)                             # drones: "2026" becomes "2027"
+boom(FIN + 6.42, .32, 40, 1.9, .9)
 for i in range(40):                                                    # fireworks: thump, then crackle
-    t = FIN + 3.4 + i * .26 + rng.random() * .2 + .35
+    t = FIN + 4.8 + i * .26 + rng.random() * .2 + .35
     if t > DUR - 1:
         break
-    p, g = rng.uniform(-.8, .8), rng.uniform(.5, 1) * (.6 if t < FIN + 5 else 1)
+    p, g = rng.uniform(-.8, .8), rng.uniform(.5, 1) * (.6 if t < FIN + 6.4 else 1)
     boom(t, .085 * g, rng.uniform(48, 70), 6, .8)
     for _ in range(26):
         s = tone(.02); put(filt(rng.normal(size=len(s)), "highpass", 2600) * np.exp(-s * 260), t + .35 + rng.gamma(2, .22), .030 * g * rng.uniform(.3, 1), np.clip(p + rng.normal() * .2, -1, 1), .35)
@@ -114,20 +114,22 @@ L = int(2.8 * SR); q = np.arange(L) / SR
 ir = np.stack([filt(rng.normal(size=L), "bandpass", [180, 6500]) for _ in range(2)], 1) * (np.exp(-q * 2.3) * np.minimum(1, q / .018))[:, None]
 ir /= np.sqrt((ir ** 2).sum(0))
 mix = filt(dry + np.stack([fftconvolve(wet[:, c], ir[:, c])[:N] for c in (0, 1)], 1) * .75, "highpass", 34)
-song = wavfile.read(sys.argv[2])[1] / 32768 * 10 ** (-5.6 / 20)
-# first drop (32.0 s in the song) on the scoreboard, second drop (176.0 s) on the finished "2027"; joined on a beat under the boom
-A, CUT, B, X = 23.0, 94.0, 171.0, int(.03 * SR)
-i, a, b = int(CUT * SR), int(A * SR), int(B * SR)
+song = wavfile.read(sys.argv[2])[1] / 32768 * 10 ** (-7.9 / 20)
+# 113 bpm, first beat at 0.11 s. Beat 16, where the song comes in, falls on the first board (9.0), beat 176 on the start of the finale.
+# There it jumps to beat 288, the quiet run-up, so that the drop of beat 300 meets the finished "2027" (100.3). Beat 368 is the end: it joins beat 0.
+A, CUT, B, ZERO, END, X = -.38, 93.94, 153.03, .095, 195.49, int(.012 * SR)
+at = lambda s: int(round(s * SR))
 bed, up = np.zeros((N, 2)), np.sin(np.linspace(0, np.pi / 2, 2 * X))[:, None]
-bed[:i + X] = song[a:a + i + X]; bed[i - X:i + X] *= up[::-1]
+i, a, b = at(CUT), at(-A), at(B)
+bed[a:i + X] = song[:i + X - a]; bed[i - X:i + X] *= up[::-1]
 tail = song[b - X:b - X + N - i + X].copy(); tail[:2 * X] *= up; bed[i - X:] += tail
-bed[:SR // 2] *= np.linspace(0, 1, SR // 2)[:, None] ** 2
 mix += .5 * filt(mix, "highpass", 900, 1)
 mix = bed + mix * (.052 / np.sqrt((mix[9 * SR:62 * SR] ** 2).mean()))
 soft = lambda v: np.where(np.abs(v) < .7, v, np.sign(v) * (.7 + .16 * np.tanh((np.abs(v) - .7) / .16)))
 out = lambda p, v: wavfile.write(p, SR, (soft(v) * 32767).astype(np.int16))
-e = b + N - i                                                          # where the song stands when the film ends
-out(sys.argv[3], np.concatenate([mix, song[e:int(224.6 * SR)], song[:e]]))
+e, z, end = b + N - i, at(ZERO), at(END)                                # where the song stands when the film ends
+seam = song[end - X:end + X] * up[::-1] + song[z - X:z + X] * up
+out(sys.argv[3], np.concatenate([mix, song[e:end - X], seam, song[z + X:e]]))
 mix[-int(1.9 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(1.9 * SR)))[:, None]
 out(sys.argv[1], mix)
 print("song joined at", CUT, "free walk loops from", DUR)
