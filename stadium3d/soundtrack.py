@@ -211,7 +211,7 @@ for i in range(840):                                                   # seats f
     s = tone(.03); put(filt(rng.normal(size=len(s)), "bandpass", [1100, 4200]) * np.exp(-s * 170), (18.9, 89.0)[i % 2] + 1.9 * rng.beta(1.6, 1.8), .045 * rng.uniform(.4, 1), rng.uniform(-.9, .9), .2)
 for i in range(6):                                                     # banners unrolling
     noise_sweep(34.7 + i * .28, .8, 900, 300, .09, up=False)
-    noise_sweep(80.7 + i * .28, .8, 900, 300, .09, up=False)
+    noise_sweep(80.0 + i * .28, .8, 900, 300, .09, up=False)
 for i in range(12):                                                    # months growing
     keys(66 + [0, 2, 4, 7, 9][i % 5] + 12 * (i // 5), 71.7 + i * .075, .02, -.8 + .145 * i, .5)
 for i in range(3):                                                     # stone numerals landing

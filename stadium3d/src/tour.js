@@ -32,8 +32,8 @@ export const KEYS = [
   [69.7,  56.5, 17.4, 0, 810, 9.6, 45],
   [72.1, -23, 25, -9.5, 810, -7.5, 46],
   [78.6, -23, 25, 9.8, 810, -7.5, 46],
-  [81.2, -30, 15, 14, 720, -5.5, 46],
-  [87.2,  28, 15, 14, 720, -5.5, 46],
+  [81.0, -44, 15, 14, 720, -5.5, 46],
+  [87.3,  31, 15, 14, 720, -5.5, 46],
   [89.0,  4, 20.6, 0, 630, -2.8, 45],
   [93.7, -4, 20, 0, 630, -2.2, 45],
   [97.1,  44, 74, 150, 712, -14, 50],
@@ -43,7 +43,7 @@ export const KEYS = [
 export const DURATION = 107.5;
 // start of every board's animation
 export const STARTS = [9.0, 18.6, 27.2, 34.6, 44.8, 55.4, 93.9];
-export const CH = [61.6, 71.5, 80.6, 88.3]; // the same for the four stops of the channel; 71.5 and 89.0 are beats of the song
+export const CH = [61.6, 71.5, 79.9, 88.3]; // the same for the four stops of the channel; 71.5 and 89.0 are beats of the song
 export const ENDS = [17.0, 1e9, 1e9, 1e9, 1e9, 1e9, 1e9];
 export const LABELS = [[9.2, 15.8], [18.0, 25.4], [27.0, 33.4], [35.0, 44.0], [46.0, 53.4], [55.8, 61.6], [63.9, 69.9], [72.0, 78.9], [81.2, 87.3], [88.8, 93.7]];
 // poses used by the interactive page: index into KEYS (camera rests here)
