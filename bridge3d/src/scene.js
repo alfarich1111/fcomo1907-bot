@@ -60,7 +60,7 @@ export function drawHud(x, w, h, t) {
   const u = w / 1080; x.textBaseline = 'alphabetic';
   LABELS.forEach(([a, b], i) => {
     const v = smooth(a, a + .45, t) * (1 - smooth(b - .4, b, t)); if (v <= 0) return; const dx = (1 - v) * -46 * u;
-    x.save(); x.globalAlpha = v; const g = x.createLinearGradient(0, 0, 0, 230 * u); g.addColorStop(0, 'rgba(4,16,40,.62)'); g.addColorStop(1, 'rgba(4,16,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, 230 * u);
+    x.save(); x.globalAlpha = v; const g = x.createLinearGradient(0, 0, 0, 230 * u); const busy = [1, 5, 7, 9].includes(i); /* a lit screen is behind the name */ g.addColorStop(0, `rgba(4,16,40,${busy ? .97 : .62})`); if (busy) g.addColorStop(.62, 'rgba(4,16,40,.93)'); g.addColorStop(1, 'rgba(4,16,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, 230 * u);
     x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = F(86 * u); x.fillText(PLACES[i], 54 * u + dx, 122 * u); x.textAlign = 'right'; x.font = F(52 * u, 600); x.fillStyle = 'rgba(255,255,255,.82)'; x.fillText(`${i + 1} / ${PLACES.length}`, w - 54 * u, 122 * u); x.restore();
   });
   x.save(); x.globalAlpha = .85 * smooth(5, 6, t); x.fillStyle = '#fff'; x.textAlign = 'right'; x.shadowColor = 'rgba(0,10,30,.65)'; x.shadowBlur = 12 * u; x.font = F(42 * u, 600); x.fillText(CHANNEL.link, w - 50 * u, h - 46 * u); x.restore();

@@ -1,6 +1,7 @@
 import { THREE, clamp } from '../../stadium3d/src/util.js';
 import { RIVER_Y } from './world.js';
 import { at } from './tour.js';
+import { CHART_X, SCORERS_X, NUM_Z } from './boards.js';
 
 // Free walk: the camera stands on whatever is below it. Heights come from two top views of the scene rendered once.
 const EYE = 1.7, RAD = Math.PI / 180, LIMIT = 1260;
@@ -30,9 +31,12 @@ export const SPOTS = [
   ['Muxlis o‘rni', 77, 8, EYE, 266, -9], ['Maydon markazi', -9, 14, EYE, 40, 9], THAMES, SKY,
 ];
 
+/** Things on the pitch nobody walks through: x, z, half sizes, height, chip of the spot that shows it. Too thin for the height map. */
+const SOLID = [[CHART_X, 0, 1.4, 12, 10, 7], [SCORERS_X, 0, 1.6, 9, 9, 5], [0, NUM_Z, 14.2, 1.1, 7, 4]], solid = (x, z, m = 0) => SOLID.find(([a, b, p, q]) => Math.abs(x - a) < p + m && Math.abs(z - b) < q + m);
+
 export function createWalk(T, calm) {
   const fine = topView(T, 220, 1100, true), wide = topView(T, 1500, 1024, false), floor = (x, z) => {
-    if (Math.max(Math.abs(x), Math.abs(z)) > 215) return wide(x, z); const h = fine(x, z);
+    if (Math.max(Math.abs(x), Math.abs(z)) > 215) return wide(x, z); const h = Math.max(fine(x, z), solid(x, z)?.[4] ?? 0);
     const w = z < 0 ? (-44.4 - z) / 15.5 : (z - 44.1) / 14.9; return Math.abs(x) < 50.5 && w > 0 && w < 1 ? Math.max(h, 4.9 + w * 16.8) : h; // on top of the banners
   };
   const w = { x: 0, y: 30, z: 0, yaw: 0, pitch: 0, floor, moved: false }, v = [0, 0, 0]; let trip = null, down = false;
@@ -48,7 +52,7 @@ export function createWalk(T, calm) {
   /** Fly to the point under the finger; in the stands turn to face the pitch, as from that seat. */
   w.tap = (nx, ny) => {
     const o = T.camera.position, d = new THREE.Vector3(nx, ny, .5).unproject(T.camera).sub(o).normalize(); let t = 2;
-    for (let n = 0; n < 900 && t < 1500; n++) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, g = y - floor(x, z); if (g < .15) { if (Math.hypot(x, z) > LIMIT) return false; const f = floor(x, z), stand = f > 1.3 && f < 34 && Math.abs(x) < 92 && Math.abs(z) < 84; const yaw = stand ? Math.atan2(-x, z) / RAD : w.yaw, p = stand ? -Math.atan2(f + EYE - 1, Math.hypot(x, z) * .8) / RAD : clamp(w.pitch, -6, 8); w.fly(x, f + EYE, z, yaw, p, true); return true; } t += Math.max(.12, g * (d.y < -.5 ? .6 : .35)); }
+    for (let n = 0; n < 900 && t < 1500; n++) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, g = y - floor(x, z); if (g < .15) { if (Math.hypot(x, z) > LIMIT) return false; const f = floor(x, z), thing = solid(x, z, .3); if (thing) { w.spot(SPOTS[thing[5]]); return true; } const stand = f > 1.3 && f < 34 && Math.abs(x) < 92 && Math.abs(z) < 84; const yaw = stand ? Math.atan2(-x, z) / RAD : w.yaw, p = stand ? -Math.atan2(f + EYE - 1, Math.hypot(x, z) * .8) / RAD : clamp(w.pitch, -6, 8); w.fly(x, f + EYE, z, yaw, p, true); return true; } t += Math.max(.12, g * (d.y < -.5 ? .6 : .35)); }
     return false;
   };
   w.look = (dy, dp) => { if (trip) { trip.b[3] += dy; trip.b[4] = clamp(trip.b[4] + dp, -80, 80); } else { w.yaw += dy; w.pitch = clamp(w.pitch + dp, -80, 80); } };

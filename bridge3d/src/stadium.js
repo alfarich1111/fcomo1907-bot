@@ -89,7 +89,7 @@ export function buildStadium(scene) {
     const west = picture(200, 18, (x) => { word(x, 'CHELSEA', 100, 8.5, 11, 2.5, 27); word(x, 'CHELSEA', 100, 17.2, 11, 2.5, 27); });
     add([[-XW, -39.6], [XW, -39.6]], [[-XW, -55], [XW, -55]], 18, 1.15, 7.6, { cols: 200, block: 100 / 11, a: west });
     add([[XW, 39.6], [-XW, 39.6]], [[XW, 52.5], [-XW, 52.5]], 15, 1.15, 6.4, { cols: 200, block: 100 / 11 });
-    const C = 128, gol = picture(C, 15, (x) => word(x, 'GOL', C / 2, 14, 19.5, 2.05, 21)), sub = picture(C, 15, (x) => [...'OBUNACHI'].forEach((l, i) => word(x, l, C / 2 + ((i >> 1) - 1.5) * 128 / 7 + (i % 2 ? 4.5 : -4.5), 12.6, 15, 1.12)));
+    const C = 128, gol = picture(C, 15, (x) => word(x, 'GOL', C / 2, 14, 19.5, 2.05, 21)), sub = picture(C, 15, (x) => [...'OBUNACHI'].forEach((l, i) => word(x, l, C / 2 + ((i >> 1) - 1.5) * 128 / 7 + (i === 7 ? 3 : i === 0 ? -3.8 : i % 2 ? 4.6 : -4.4), 12.6, 15, 1.12)));
     st.shed.low = add([[-57.2, 32], [-57.2, -32]], [[-69.6, 32], [-69.6, -32]], 15, 1.15, 6.2, { cols: C, block: 64 / 7, b: gol }); st.mh.low = add([[57.2, -32], [57.2, 32]], [[69.6, -32], [69.6, 32]], 15, 1.15, 6.2, { cols: C, block: 64 / 7, b: sub });
     // corners, left to right as seen from the pitch
     const arc = (sx, sz, x0, x1, z0, z1, n = 9) => Array.from({ length: n }, (_, i) => { const a = i / (n - 1) * Math.PI / 2; return [sx * (x0 + (x1 - x0) * Math.sin(a)), sz * (z1 - (z1 - z0) * (1 - Math.cos(a)))]; });

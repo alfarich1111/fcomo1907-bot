@@ -31,7 +31,7 @@ export function buildBoards(scene, st, FONT, img, gate) {
     const idle = () => { back(x, cw, ch); if (e > 0) crest(x, 'chelsea', cw / 2, ch / 2, 800); else { crest(x, 'chelsea', cw / 2, 380, 600); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = F(210); x.fillText('CHELSEA UZ', cw / 2, 890); } };
     let last = '', ll = ''; upd.push(({ b, c, k, free }) => {
       const s = Math.min(4, free ? 4 : e > 0 ? b[0] : c[0] - 1.6), key = s > 0 ? s.toFixed(2) : 'i'; if (key !== last) { last = key; if (s <= 0) idle(); else if (e > 0) main(s); else { back(x, cw, ch); drawTable(x, cw, ch, s, crest); } t.needsUpdate = true; } m.color.setScalar(lerp(1, 1.06, k));
-      const q = free ? 9 : (e > 0 ? c[3] : b[1]) - 1.9, v = smooth(0, .4, q), id = v.toFixed(2); if (id !== ll) { ll = id; v > 0 ? line(e > 0 ? 'obunachi biz bilan. Rahmat, ko‘klar!' : YEAR.goalsLine, v) : line(e > 0 ? 'THE MATTHEW HARDING STAND' : 'THE SHED END', 1); }
+      const own = e < 0 && (free || c[0] > 1.6), q = free ? 9 : own ? c[0] - 1.6 : (e > 0 ? c[3] : b[1]) - 1.9, v = smooth(0, .4, q), id = v.toFixed(2) + own; if (id !== ll) { ll = id; v > 0 ? line(e > 0 ? CHANNEL.thanks : own ? CHANNEL.link : YEAR.goalsLine, v) : line(e > 0 ? 'THE MATTHEW HARDING STAND' : 'THE SHED END', 1); }
     });
   }
 

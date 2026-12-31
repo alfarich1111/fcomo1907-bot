@@ -47,6 +47,7 @@ export const CHANNEL = {
     { tag: 'Birinchi salom', num: '1 440', unit: 'ko‘rish', text: ['«Assalomu alaykum,', 'aziz Chelsea', 'muxlislari!»'], when: '10-iyun 2026' },
   ],
   postsLine: 'Kanalning eng yorqin postlari',
+  thanks: 'Biz bilan bo‘lganingiz uchun rahmat, ko‘klar!',
 };
 export const PLACES = ['Tablo', 'Shed End', 'West Stand', 'Yorqin g‘alabalar', 'Xabi Alonso davri', 'To‘purarlar', 'Kanal yili', 'Oylar bo‘yicha', 'Eng yorqin postlar', 'Obunachilar'];
 export const WISH = 'Yangi yil muborak, ko‘klar!';

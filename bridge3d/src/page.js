@@ -25,7 +25,7 @@ const RECAP = [
   `${C.name}, ${C.since}. ${C.rows.map(([n, v, d]) => `${n}: ${num(v)} (${d})`).join('. ')}.`,
   `Ming ko‘rish va postlar soni. ${C.months.map(([m, v, p]) => `${m}: ${comma(v)} ming, ${p} post`).join('. ')}.`,
   `${C.posts.map((p) => `${p.tag}: ${p.text.join(' ')}, ${p.num} ${p.unit}, ${p.when}`).join('. ')}.`,
-  `${num(C.subs)} obunachi biz bilan. Rahmat, ko‘klar!`,
+  `${num(C.subs)} obunachi. ${C.thanks}`,
   WISH];
 RECAP.forEach((t, i) => { const h = document.createElement('h2'), p = document.createElement('p'); h.textContent = NAMES[i]; p.textContent = t; $('text').append(h, p); });
 
