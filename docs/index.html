@@ -47,6 +47,9 @@ img{display:block;max-width:100%}
 #bug>*{flex:none;display:flex;align-items:center;padding:0 .8rem}
 .tg{flex:none;width:1.7rem;height:1.7rem;display:block}
 #bug a{gap:.55rem;padding-left:.5rem;color:#fff;text-decoration:none;font-weight:700}
+[hidden]{display:none!important}
+#snd{width:3rem;padding:0;justify-content:center;border-left:1px solid #ffffff26}#snd svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#snd .w,#snd[aria-pressed=true] .x{display:none}#snd[aria-pressed=true] .w{display:inline}
 #clock{background:var(--chalk);color:var(--night);font-variant-numeric:tabular-nums;min-width:5.4rem;justify-content:center}
 
 /* Мяч и бровка */
@@ -66,7 +69,10 @@ img{display:block;max-width:100%}
 .hero .in{padding-top:4.4rem;justify-content:flex-start;max-width:none;align-items:center;text-align:center;gap:0;overflow:hidden}
 .hero h1{position:relative;z-index:1}
 .hero h1 span{display:block;font-size:1.9rem;margin-bottom:.3rem}
-.hero .in>:first-child{margin-top:auto}.hero .go{margin-bottom:auto}
+#song{display:flex;align-items:center;gap:.5rem;min-height:2.8rem;margin:.35rem 0 auto;padding:0 .8rem;font-weight:700;font-size:.95rem}
+#song svg{flex:none;width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+#tv{width:min(100%,46rem);aspect-ratio:16/9;min-height:200px;max-height:52svh;margin:1rem 0;border-radius:.8rem;overflow:hidden;background:#050b1d}#tv iframe,#yt{display:block;width:100%;height:100%;border:0}
+.hero .in>:first-child{margin-top:auto}
 .hero .ph{width:min(100vw,60rem);flex:0 1 min(84vw,33rem);min-height:0;margin:-1.8rem 0 -.6rem;background:var(--team) 50% 60%/cover;
   -webkit-mask:linear-gradient(#0000,#000 24% 80%,#0000),linear-gradient(90deg,#0000,#000 9% 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 24% 80%,#0000),linear-gradient(90deg,#0000,#000 9% 91%,#0000);mask-composite:intersect}
 .hero p{font-size:1.1rem;padding:0 1rem;position:relative}
@@ -166,19 +172,20 @@ tr.us td{background:var(--kit);color:#fff}
 @keyframes row{from{transform:translateX(60%);opacity:0}}
 @keyframes pop{from{transform:scale(.2);opacity:0}}
 .board .c111,#pick .c111{filter:invert(1)}#pick [aria-pressed=true] .c111{filter:none}
-@media (min-width:900px){.in{max-width:38rem}.hero .ph{width:min(94vw,86vh);flex-basis:48.4vh;flex-shrink:0;margin:-.9rem 0 -1.2rem;background-position:50% 100%}.hero h1{font-size:4.4rem}}
+@media (min-width:900px){.in{max-width:38rem}.hero .ph{width:min(94vw,79vh);flex-basis:44.4vh;flex-shrink:0;margin:-.9rem 0 -1.2rem;background-position:50% 100%}.hero h1{font-size:4.4rem}}
 </style>
 </head>
 <body>
 <noscript><p style="position:fixed;z-index:99;inset:auto 0 0;padding:1.2rem;max-width:none;background:#fff;color:#0a1a3f;font-weight:700">Здесь отключены скрипты. Открой сайт по ссылке в Safari или Chrome: https://alfarich1111.github.io/fcomo1907-bot/</p></noscript>
-<div id="bug"><a href="https://t.me/FComo1907" target="_blank" rel="noopener" aria-label="Телеграм-канал @FComo1907"><svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" transform="translate(4.1 4.5) scale(.62)" d="M21.9 3.6 2.9 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.9.9.9.4 0 .6-.2.9-.4l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.2c.4-1.4-.5-2-1.6-1.6zM8.8 13.7l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-4.9z"/></svg>@FComo1907</a><b class="d" id="clock">00:00</b></div>
+<div id="bug"><a href="https://t.me/FComo1907" target="_blank" rel="noopener" aria-label="Телеграм-канал @FComo1907"><svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" transform="translate(4.1 4.5) scale(.62)" d="M21.9 3.6 2.9 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.9.9.9.4 0 .6-.2.9-.4l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.2c.4-1.4-.5-2-1.6-1.6zM8.8 13.7l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-4.9z"/></svg>@FComo1907</a><button id="snd" aria-pressed="false" aria-label="Включить музыку"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19 6a8.4 8.4 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><b class="d" id="clock">00:00</b></div>
 
 <main id="field" tabindex="-1">
 <section class="zone hero" aria-label="Начало">
   <svg class="lines" data-l="own"></svg>
   <div class="in"><h1><span>Год «Комо»</span>2026</h1><div class="ph" role="img" aria-label="Команда «Комо» перед матчем"></div>
+  <div id="tv" hidden><div id="yt"></div></div>
   <p>49 матчей, 95 голов и первая в истории Лига чемпионов. Веди мяч до чужих ворот.</p>
-  <button class="go" id="kick">Начать матч</button></div>
+  <button class="go" id="kick">Начать матч</button><button id="song"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg><span id="songt">Включить BbY WOW, Karol G</span></button></div>
 </section>
 
 <section class="zone" aria-label="Все матчи">
@@ -308,6 +315,25 @@ addEventListener('keydown', e => {
   track.onpointerdown = e => { drag = true; track.setPointerCapture(e.pointerId); };
   track.onpointermove = e => { if (drag) { field.style.scrollSnapType = 'none'; field.scrollLeft = at(e) * field.clientWidth; } };
   track.onpointerup = track.onpointercancel = e => { if (!drag) return; drag = false; go(Math.round(at(e))); setTimeout(() => field.style.scrollSnapType = '', 600); };
+}
+
+/* Музыка: официальный плеер YouTube, с 30-й секунды и по кругу. Звук в браузере включается только касанием */
+{
+  const FROM = 30, ID = 'fRIhCiUVaKs'; let yt = null, ready = false, wait = 0;
+  const on = v => { $('snd').setAttribute('aria-pressed', v); $('snd').setAttribute('aria-label', v ? 'Выключить музыку' : 'Включить музыку'); };
+  const say = t => $('songt').textContent = t;
+  const fail = () => { clearTimeout(wait); yt?.destroy?.(); yt = null; ready = false; $('tv').hidden = true; $('tv').innerHTML = '<div id="yt"></div>'; document.querySelector('.ph').hidden = false; on(false); say('YouTube не открылся. Попробовать ещё раз'); };
+  const make = () => { yt = new YT.Player('yt', { width: '100%', height: '100%', videoId: ID, host: 'https://www.youtube-nocookie.com',
+    playerVars: { start: FROM, autoplay: 1, playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { clearTimeout(wait); ready = true; yt.playVideo(); setTimeout(() => { if (yt && yt.getPlayerState() !== 1) say('Нажми ▶ на видео, если музыки нет'); }, 1500); },
+      onStateChange: e => { if (e.data === 0) { yt.seekTo(FROM, true); yt.playVideo(); } on(e.data === 1 || e.data === 3); if (e.data === 1) say('Играет BbY WOW. Начинай матч'); if (e.data === 2) say('Музыка на паузе. Включить'); },
+      onError: fail } }); };
+  const open = () => { document.querySelector('.ph').hidden = true; $('tv').hidden = false; say('Загружаю музыку'); clearTimeout(wait); wait = setTimeout(fail, 12000);
+    if (window.YT?.Player) return make();
+    window.onYouTubeIframeAPIReady = make; const j = document.createElement('script'); j.src = 'https://www.youtube.com/iframe_api'; j.onerror = fail; document.head.append(j); };
+  const toggle = () => { if (ready) yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo(); else if ($('tv').hidden) { go(0); open(); } };
+  $('snd').onclick = $('song').onclick = toggle;
 }
 
 /* Все матчи */
