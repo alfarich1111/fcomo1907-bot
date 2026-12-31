@@ -25,9 +25,9 @@ function topView({ renderer, scene }, half, n, thin) {
 const THAMES = ['Temzadan', ...at(1172, 14), 6, 56, 5], SKY = ['Yuqoridan', 176, -152, 112, 229, -25];
 export const SPOTS = [
   // the club's year
-  ['Yil raqamlarda', 21, 0, 29, 90, 16], ['101 gol', -4, 0, 22, 270, -5], ['7-o‘rin', 0, 26, 31, 0, 17], ['G‘alabalar', 0, 32, 22, 0, -5, 1.25], ['Xabi Alonso', 0, -1, 6, 180, -3], ['To‘purarlar', -3, 0, 4.5, 270, 3],
+  ['Yil raqamlarda', 21, 0, 29, 90, 16], ['101 gol', -4, 0, 22, 270, -5], ['7-o‘rin', 0, 26, 31, 0, 17], ['G‘alabalar', 0, 57, 8.6, 0, -7, 1.5], ['Xabi Alonso', 0, -1, 6, 180, -3], ['To‘purarlar', -3, 0, 4.5, 270, 3],
   // the channel's year
-  ['Kanal yili', -21, 0, 29, 270, 16], ['Oylar bo‘yicha', -6, 0, 8, 90, -3], ['Eng yorqin postlar', 0, -31, 22, 180, -5, 1.25], ['Obunachilar', 4, 0, 22, 90, -5],
+  ['Kanal yili', -21, 0, 29, 270, 16], ['Oylar bo‘yicha', -6, 0, 8, 90, -3], ['Eng yorqin postlar', 0, -57, 9, 180, -7, 1.5], ['Obunachilar', 4, 0, 22, 90, -5],
   ['Muxlis o‘rni', 77, 8, EYE, 266, -9], ['Maydon markazi', -9, 14, EYE, 40, 9], THAMES, SKY,
 ];
 

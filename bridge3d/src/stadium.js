@@ -71,7 +71,7 @@ export function buildStadium(scene) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; ${NOISE}`).replace('#include <map_fragment>', '#include <map_fragment>\nfloat dd=distance(vW,cameraPosition); float g=vn(vW.xz*vec2(16.,22.))*.6+vn(vW.xz*vec2(41.,37.))*.4; diffuseColor.rgb*=mix(1.,.62+.76*g,smoothstep(60.,6.,dd)); diffuseColor.rgb*=.90+.2*vn(vW.xz*.32);');
     };
-    const p = mesh(new THREE.PlaneGeometry(W, H), m, false, true); p.rotation.x = -Math.PI / 2; p.position.y = .03; G.add(p); solid.push(box(118, .04, 82, 0, 0, 0, '#5b7f57'));
+    const p = mesh(new THREE.PlaneGeometry(W, H), m, false, true); p.rotation.x = -Math.PI / 2; p.position.y = .03; G.add(p); for (const s of [-1, 1]) solid.push(box(2.4, .04, 82, s * 57.8, 0, 0, '#5b7f57'), box(113.2, .04, 2.4, 0, 0, s * 39.8, '#5b7f57'));
   }
   { // goals and nets
     const nt = canvasTex(256, 256, (x) => { x.clearRect(0, 0, 256, 256); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 3; for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16, 256); x.moveTo(0, i * 16); x.lineTo(256, i * 16); x.stroke(); } }); nt.wrapS = nt.wrapT = THREE.RepeatWrapping;
