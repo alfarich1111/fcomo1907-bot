@@ -16,6 +16,7 @@ node shot.mjs <papka> 1080 1350 13 24             # tekshirish uchun alohida kad
 node render.mjs <papka> 0 4                       # film kadrlari, 0..3 qismlarni parallel hisoblash mumkin
 node credit.mjs credit.png                        # filmning oxiridagi xarita mualliflari yozuvi
 python soundtrack.py film.wav song.wav page.wav   # qo‘shiq (120 bpm) va stadion tovushlari; qo‘shiqning o‘zi repoga qo‘yilmaydi
+node poster/make.mjs <rasmlar> <papka>            # ikkita statistika posteri: klub yili va kanal yili, 2160×2700
 node site.mjs <manzil> <rasm>                     # dist/site: oddiy sayt uchun sahifa, havola rasmi bilan
 ```
 
