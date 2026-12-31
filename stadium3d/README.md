@@ -12,6 +12,7 @@
 node build.mjs <node_modules>             # dist/video.html и dist/index.html
 node shot.mjs <папка> 1080 1350 13 24     # отдельные кадры для проверки
 node render.mjs <папка> 0 4               # кадры фильма, части 0..3 можно считать параллельно
+node site.mjs <адрес> <картинка>          # dist/site: та же страница для обычного сайта, с превью ссылки
 python soundtrack.py track.wav            # звук, синтезирован целиком, без чужих записей
 python soundtrack.py film.wav song.wav page.wav   # то же с готовой песней (120 ударов в минуту), саму песню в репозиторий не кладём
 ```
