@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Стадион итогов 2026</title>
-<meta name="claude:search" content="Interactive 3D model of the Stadio Giuseppe Sinigaglia on Lake Como that tells the 2026 year of Como 1907. The camera flies over the lake and stops at six places: scoreboard, Curva Ovest, main stand, Distinti, Curva Monumento and the pitch, then ends with fireworks and 2027. After the flight the stadium is open: viewers walk or fly anywhere, tap any seat to see the pitch from it and switch day and night, with music. Also: virtual stadium tour, year in review, football stats.">
+<meta name="claude:search" content="Interactive 3D model of the Stadio Giuseppe Sinigaglia on Lake Como that tells the 2026 year of Como 1907. The flight starts by itself with music and stops at six places: scoreboard, Curva Ovest, main stand, Distinti, Curva Monumento and the pitch, then ends with fireworks, 2027 and a choice: play again or look round the stadium. In the open stadium viewers walk or fly anywhere, tap any seat and switch day and night. Also: virtual stadium tour, year in review, football stats.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -29,10 +29,12 @@ nav button{flex:1 0 auto;padding:0 16px;border-radius:22px;background:transparen
 nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 @media(hover:hover){nav button:not([aria-current=true]):hover{background:var(--blue)}}
 #load{position:fixed;inset:0;background:var(--blue);display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .7s,background .7s}
-#load.ready{background:linear-gradient(rgba(7,27,61,0) 45%,rgba(7,27,61,.92));align-content:end;padding-bottom:max(40px,calc(env(safe-area-inset-bottom,0px) + 24px))}
-#load.ready b{display:none}
-#go,#skip{min-width:min(320px,80vw);height:58px;border-radius:29px;font-size:26px;font-weight:900}
-#go{background:#fff;color:#0a2a5c}#skip{background:var(--blue)}
+#end{position:fixed;inset:auto 0 0;padding:120px 20px max(36px,calc(env(safe-area-inset-bottom,0px) + 22px));display:flex;flex-wrap:wrap;justify-content:center;gap:12px;background:linear-gradient(rgba(7,27,61,0),rgba(7,27,61,.94) 60%);pointer-events:none;animation:rise .6s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+#end button{width:min(320px,80vw);height:58px;border-radius:29px;font-size:26px;font-weight:900}
+#watch{background:#fff;color:#0a2a5c}#again{background:var(--blue)}
+#link{position:fixed;left:0;top:0;border-radius:8px}
+#link:focus-visible{outline:3px solid var(--sky)}
 #load b{font-size:clamp(110px,30vw,250px);line-height:.8;font-weight:900}
 #load p{margin:0;font-size:24px;font-weight:600}
 #load.off{opacity:0;pointer-events:none}
@@ -51,7 +53,7 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 #lift button{touch-action:none;width:56px;height:56px}
 @media(pointer:fine){#joy{display:none}}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -61,7 +63,9 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 <footer hidden><p id="hint">Потяните, чтобы осмотреться</p>
 <div id="pad" hidden><div id="joy" aria-hidden="true"><i></i></div><div id="lift"><button class="ic" id="up" aria-label="Выше"><svg viewBox="0 0 24 24"><path d="M12 5l8 9-1.8 1.7L12 8.7l-6.2 7L4 14z"/></svg></button><button class="ic" id="down" aria-label="Ниже"><svg viewBox="0 0 24 24"><path d="M12 19l8-9-1.8-1.7L12 15.3l-6.2-7L4 10z"/></svg></button></div></div>
 <div class="bar"><button class="ic" id="play" aria-label="Пауза"></button><nav id="stops" aria-label="Места стадиона"></nav></div></footer>
-<div id="load"><b>2026</b><p id="stage-name" role="status">Строим стадион</p><button id="go" hidden>Начать облёт</button><button id="skip" hidden>Гулять по стадиону</button></div>
+<div id="load"><b>2026</b><p id="stage-name" role="status">Строим стадион</p></div>
+<a id="link" href="https://t.me/FComo1907" target="_blank" rel="noopener" aria-label="Канал t.me/FComo1907" hidden></a>
+<div id="end" hidden><button id="again">Начать заново</button><button id="watch">Смотреть стадион</button></div>
 <div id="fade"></div>
 <main id="text"></main>
 <audio id="track" preload="auto"></audio>

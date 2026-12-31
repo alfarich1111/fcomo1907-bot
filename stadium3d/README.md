@@ -4,7 +4,7 @@
 
 - Цифры и подписи: `src/content.js`. Полёт камеры и тайминг: `src/tour.js`.
 - Модель: `src/stadium.js` (стадион), `src/world.js` (озеро, город, горы), `src/boards.js` (шесть экранов и финал).
-- Страница: `src/page.html`, `src/page.js`. После облёта стадион открыт: `src/walk.js` (ходьба, полёт, касание любого места).
+- Страница: `src/page.html`, `src/page.js`. Облёт начинается сам, в конце выбор «Начать заново» или «Смотреть стадион»: `src/walk.js` (ходьба, полёт, касание любого места).
 
 Сборка (нужны `three@0.170`, `esbuild` в папке `node_modules`, Playwright с Chromium, ffmpeg, numpy, scipy):
 

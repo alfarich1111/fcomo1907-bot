@@ -7,7 +7,7 @@ const unpack = (s) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0
 export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; }
 
 export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
-  const R = rng(1907), lake = pairs(data.lake), upd = [];
+  const R = rng(1907), lake = pairs(data.lake), upd = [], out = { skip: 1 }; // skip: redraw the reflection every n-th frame
 
   // ---- sky
   const skyMat = new THREE.ShaderMaterial({
@@ -80,7 +80,7 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = hgt[j * N + (i + 1) % N] - hgt[j * N + (i + N - 1) % N], b = hgt[((j + 1) % N) * N + i] - hgt[((j + N - 1) % N) * N + i], v = new THREE.Vector3(-a * 1.6, -b * 1.6, 1).normalize(), k = (j * N + i) * 4; nd[k] = v.x * 127 + 128; nd[k + 1] = v.y * 127 + 128; nd[k + 2] = v.z * 127 + 128; nd[k + 3] = 255; }
   const nt = new THREE.DataTexture(nd, N, N); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.magFilter = THREE.LinearFilter; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.generateMipmaps = true; nt.needsUpdate = true;
   const water = new Water(new THREE.PlaneGeometry(9000, 9000), { textureWidth: refl, textureHeight: Math.round(refl * 1.25), waterNormals: nt, sunDirection: env.sun.value.clone(), sunColor: 0xffc489, waterColor: 0x0b2c3c, distortionScale: 1.5, fog: true });
-  water.material.fragmentShader = water.material.fragmentShader.replace('vec3( 0.1 ) + reflectionSample', 'vec3( 0.012, 0.02, 0.03 ) + reflectionSample'); water.rotation.x = -Math.PI / 2; water.position.set(600, LAKE_Y, -4300); water.material.uniforms.size.value = 5.5; water.userData.ghost = true; scene.add(water);
+  water.material.fragmentShader = water.material.fragmentShader.replace('vec3( 0.1 ) + reflectionSample', 'vec3( 0.012, 0.02, 0.03 ) + reflectionSample'); water.rotation.x = -Math.PI / 2; water.position.set(600, LAKE_Y, -4300); water.material.uniforms.size.value = 5.5; water.userData.ghost = true; { const mirror = water.onBeforeRender; let c = 0; water.onBeforeRender = (...a) => { if (c++ % out.skip === 0) mirror.apply(water, a); }; } scene.add(water);
 
   // ---- town
   const wallCols = ['#e9dcc3', '#e2c9a0', '#d9b48c', '#e8e4da', '#d8a58a', '#cfc6b4', '#ead2b5', '#c9b8a0', '#dfb79a'].map((c) => new THREE.Color(c)), tiles = ['#a4573a', '#96502f', '#b0654a', '#8d5238'].map((c) => new THREE.Color(c));
@@ -192,12 +192,12 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
   const gate = new THREE.Group(); {
     const g = new TextGeometry('2026', { font: FONT, size: 46, depth: 9, curveSegments: 10, bevelEnabled: true, bevelSize: .5, bevelThickness: .6, bevelSegments: 2 }); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.max.x + b.min.x) / 2, -b.min.y, 0);
     const front = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#cfe0ff', emissiveIntensity: .3 }), side = new THREE.MeshLambertMaterial({ color: '#1660b4', emissive: '#1660b4', emissiveIntensity: .15 });
-    const m = mesh(g, [front, side], false, false); m.position.y = 10; gate.add(m);
-    const W = b.max.x - b.min.x + 14; const bt = canvasTex(2048, 210, (x, w, h) => { x.fillStyle = '#0b3a75'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = F(176); x.letterSpacing = '26px'; x.fillText('ИТОГИ ГОДА', w / 2 + 13, h / 2 + 12); });
+    const m = mesh(g, [front, side], false, false); gate.add(m);
+    const W = b.max.x - b.min.x + 14; const PH = 384, bh = W * PH / 2048; m.position.y = bh - .3; const bt = canvasTex(2048, PH, (x, w, h) => { x.fillStyle = '#0b3a75'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = F(176); x.letterSpacing = '26px'; x.fillText('ИТОГИ ГОДА', w / 2 + 13, 118); x.fillStyle = '#9fd4ff'; x.font = F(168); x.letterSpacing = '4px'; x.fillText('t.me/FComo1907', w / 2 + 2, 278); });
     const bm = new THREE.MeshLambertMaterial({ color: '#0b3a75' }), bf = new THREE.MeshLambertMaterial({ map: bt, emissive: '#ffffff', emissiveMap: bt, emissiveIntensity: .25 });
-    const ba = mesh(new THREE.BoxGeometry(W, W * 210 / 2048, 16), [bm, bm, bm, bm, bf, bm], false, false); ba.position.set(0, W * 210 / 4096 - .5, 4); gate.add(ba);
-    gate.position.set(0, LAKE_Y, -330); gate.userData.w = b.max.x - b.min.x; scene.add(gate);
-    upd.push(({ t, b, lakeside }) => { gate.rotation.y = lakeside ?? t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1; });
+    const ba = mesh(new THREE.BoxGeometry(W, bh, 16), [bm, bm, bm, bm, bf, bm], false, false); ba.position.set(0, bh / 2 - .5, 4); gate.add(ba);
+    gate.position.set(0, LAKE_Y, -330); Object.assign(gate.userData, { w: b.max.x - b.min.x, y: LAKE_Y + bh - .1, plate: [W, bh] }); scene.add(gate);
+    upd.push(({ t, b, lakeside, free }) => { gate.rotation.y = lakeside ?? t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1 && (free || t < 20 || t > 60); }); // out of sight behind the Distinti banners
   }
 
   // ---- seaplane of the Aero Club
@@ -215,5 +215,5 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
     water.material.uniforms.sunColor.value.set('#ffb070').multiplyScalar(lerp(1.0, 0, smooth(.15, .6, k)));
     water.material.uniforms.waterColor.value.set('#0d3a4c').lerp(new THREE.Color('#02070f'), smooth(.1, .9, k));
   });
-  return { water, gate, lake, update: (s) => upd.forEach((f) => f(s)) };
+  return Object.assign(out, { water, gate, lake, update: (s) => upd.forEach((f) => f(s)) });
 }

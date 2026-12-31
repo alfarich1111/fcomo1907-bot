@@ -51,7 +51,7 @@ export async function createTour(canvas, { width, height, px = 1, samples = 4, s
   };
   const render = () => { bp.strength = lerp(.12, .34, env.k.value); composer.render(); };
   const resize = (w, h) => { width = w; height = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  return { renderer, scene, camera, world, stadium, setPose, update, render, resize, img };
+  return { bloom: bp, renderer, scene, camera, world, stadium, setPose, update, render, resize, img };
 }
 
 /** 2D overlay of the film: place name and channel handle. */
