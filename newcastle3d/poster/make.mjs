@@ -30,16 +30,21 @@ function club() {
 }
 
 function channel() {
-  const K = C.months, P = 90, W = 62, F = 1010, max = Math.max(...K.map((m) => m[1])), U = 470 / max, r = (n) => C.rows.find((q) => q[0] === n)[1]; let h = at(0, 0, 1080, F, 'background:#fff');
-  h += `<img class="a" src="${img('crest.png')}" style="left:42px;top:34px;width:196px">` + at(262, 46, null, null, 'color:#000', '<h1 class="n">Newcastle <span style="font-weight:600;font-size:104px;position:relative;top:-9px">|</span> UZ</h1><h2 style="margin-top:12px;color:#000">Kanalning 2026-yili</h2>');
-  // twelve months: the stripes are views
-  K.forEach(([m, v], i) => { const x = i * P + (P - W) / 2, t = v * U, top = v === max; h += at(x, F - t, W, t, `background:${top ? '#5cc6f2' : '#000'}`) + at(x - 20, F - t - 40, W + 40, null, 'font-size:37px;color:#000', dec(v), 'c n') + at(i * P, F + 12, P, null, `font-size:36px;color:${top ? '#5cc6f2' : '#fff'}`, m, 'c'); });
-  h += at(312, 278, 740, null, 'color:#000', `<b style="font-size:238px;line-height:.8;margin-left:-4px;display:block" class="n">${num(r('Ko‘rishlar'))}</b><span style="font-size:42px" class="n">ko‘rish (pastda oylar bo‘yicha, ming)</span>`);
-  h += at(312, 530, 712, null, 'color:#000;display:grid;grid-template-columns:auto auto;gap:0 56px;justify-content:start', [['Postlar', 'post'], ['Reaksiyalar', 'reaksiya'], ['Fotoli postlar', 'fotoli post'], ['Videolar', 'video']].map(([k, t]) => big(num(r(k)), t, 76, '#000', 38)).join(''));
-  // three records
-  const R = [['4 970 ko‘rish', 'Eng ko‘p ko‘rilgan post', 'Chelsea o‘yini tarkibi, 14-mart'], ['41 reaksiya', 'Eng ko‘p reaksiya', 'Kanal 1 yoshga to‘ldi, 12-mart'], ['37 post', 'Eng faol kun', 'West Ham 3:1, 17-may']];
-  R.forEach(([a, b, c], i) => { const [v, u] = [a.slice(0, a.lastIndexOf(' ')), a.slice(a.lastIndexOf(' ') + 1)]; h += at(56 + i * 334, 1084, 320, null, '', `${big(v.replace(' ', '\u2009'), u, 92, '', 40)}<div style="font-size:35px;margin-top:6px" class="n">${b}</div><div style="font-size:35px;margin-top:6px;color:#aab1b9;font-size:31px" class="n">${c}</div>`); });
-  return h + foot(C.link, `${C.subs} obunachi`);
+  const K = C.months, P = 90, W = 62, T = 212, F = 800, max = Math.max(...K.map((m) => m[1])), U = 398 / max, r = (n) => num(C.rows.find((q) => q[0] === n)[1]), d = (n) => C.rows.find((q) => q[0] === n)[2], g = '#b4bbc3';
+  let h = `<img class="a" src="${img('crest.png')}" style="left:44px;top:18px;width:174px">` + at(262, 26, null, null, '', '<h1 class="n" style="font-size:112px">Newcastle <span style="font-weight:600;font-size:88px;position:relative;top:-8px">|</span> UZ</h1>') + at(262, 136, 762, null, 'display:flex;justify-content:space-between;align-items:baseline;font-size:46px', `<span>Kanalning 2026-yili</span><span style="color:#5cc6f2">${C.link}</span>`, 'n');
+  // twelve months: the stripes are views, the numbers under the months are posts
+  h += at(0, T, 1080, F - T, 'background:#fff');
+  K.forEach(([m, v, n], i) => { const x = i * P + (P - W) / 2, t = v * U, top = v === max; h += at(x, F - t, W, t, `background:${top ? '#5cc6f2' : '#000'}`) + at(x - 20, F - t - 40, W + 40, null, 'font-size:37px;color:#000', dec(v), 'c n') + at(i * P, F + 10, P, null, `font-size:36px;color:${top ? '#5cc6f2' : '#fff'}`, m, 'c') + at(i * P, F + 48, P, null, `font-size:34px;color:${g}`, n, 'c'); });
+  h += at(312, 232, null, null, 'color:#000', `<b style="font-size:206px;line-height:.78;margin-left:-4px;display:block" class="n">${r('Ko‘rishlar')}</b><span style="font-size:42px;display:block;margin-top:7px" class="n">ko‘rish, ${d('Ko‘rishlar')}</span>`);
+  h += at(312, 457, 712, null, 'color:#000;display:flex;justify-content:space-between', [['Postlar', 'post'], ['Reaksiyalar', 'reaksiya']].map(([k, t]) => big(r(k), `${t}, ${d(k)}`, 62, '#000', 33)).join(''));
+  h += at(56, 888, 968, null, `font-size:32px;color:${g}`, 'Ustunlarda ming ko‘rish, oylar ostida postlar soni', 'n');
+  // the rest of the year in five numbers
+  const Q = [[r('Bitta postga ko‘rish'), 'o‘rtacha ko‘rish'], [r('300+ ko‘rilgan postlar'), '300+ ko‘rilgan post'], [r('Fotoli postlar'), 'fotoli post'], [r('Videolar'), 'video'], [C.subs, 'obunachi']];
+  h += at(56, 938, 968, null, 'display:flex;justify-content:space-between', Q.map(([v, t]) => `<div class="n"><b style="font-size:88px;display:block;line-height:.9">${v}</b><span style="font-size:35px">${t}</span></div>`).join(''));
+  // records: the three most viewed posts, and three more numbers
+  const L = [['4 970', 'Chelsea o‘yini tarkibi, 14-mart'], ['4 870', 'Gregor Kobel mish-mishi, 5-aprel'], ['4 720', 'Mile Svilar mish-mishi, 9-aprel']], R = [['41', 'reaksiya, kanal tug‘ilgan kunida'], ['37', 'post bir kunda, West Ham 3:1'], ['4 576', 'post, kanal ochilganidan beri']];
+  [['Eng ko‘p ko‘rilgan postlar', L], ['Yana uch raqam', R]].forEach(([t, q], k) => { h += at(k ? 566 : 56, 1086, null, null, 'font-size:38px;color:#5cc6f2', t, 'n'); q.forEach(([v, t], i) => { h += at(k ? 566 : 56, 1129 + i * 50, null, null, 'display:flex;align-items:baseline', `<b class="n" style="font-size:50px;width:116px">${v.replace(' ', '\u2009')}</b><span class="n" style="font-size:33px">${t}</span>`); }); });
+  return h + foot('Biz bilan bo‘lganingiz uchun rahmat, azizlar!', '31-dekabr holatiga ko‘ra');
 }
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 }); fs.mkdirSync(out, { recursive: true });
 for (const [n, f] of [['newcastle-klub-2026', club], ['newcastle-kanal-2026', channel]]) { const h = f(); if (!h) continue; await p.setContent(`<!doctype html><html lang="uz"><meta charset="utf-8"><style>${css}</style><body>${h}</body></html>`); await p.evaluate(() => Promise.all([document.fonts.load('600 40px S'), document.fonts.load('900 40px S'), ...[...document.images].map((i) => i.decode())])); await p.screenshot({ path: path.join(out, n + '.png') }); }
