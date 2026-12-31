@@ -160,7 +160,7 @@ export function buildStadium(scene, data) {
     // roof: slightly sloped, ribbed, carried by trusses
     const s = new Soup(), n = 13; for (let i = 0; i < n * 3; i++) { const a = xa - 1 + i * 80 / (n * 3), b = a + 80 / (n * 3), c = i % 3 ? '#f6f7f6' : '#e3e5e4'; s.quad([a, 14.6, 41], [b, 14.6, 41], [b, 12, 62], [a, 12, 62], '#d9dcdc'); s.quad([b, 14.95, 41], [a, 14.95, 41], [a, 12.35, 62], [b, 12.35, 62], c); s.quad([b, 14.6, 41], [a, 14.6, 41], [a, 14.95, 41], [b, 14.95, 41], '#ffffff'); }
     for (const x of [xa - 1, xe + 1]) { s.quad([x, 14.6, 41], [x, 12, 62], [x, 12.35, 62], [x, 14.95, 41], '#ffffff'); s.quad([x, 12, 62], [x, 14.6, 41], [x, 14.95, 41], [x, 12.35, 62], '#ffffff'); }
-    G.add(mesh(s.geo(), vcMat()));
+    const roof = mesh(s.geo(), vcMat()); roof.userData.ghost = true; G.add(roof);
     for (let i = 0; i < 9; i++) { const x = xa + 2 + i * 9.25; solid.push(cyl(.16, .16, 12, x, 6.2, 57, '#dfe3e6', 8), beam([x, 9.5, 57], [x, 14.4, 42.5], .1, '#dfe3e6'), beam([x, 12.6, 57.6], [x, 14.4, 42.5], .1, '#dfe3e6')); for (let j = 1; j < 5; j++) { const f = j / 5; solid.push(beam([x, lerp(9.5, 14.4, f), lerp(57, 42.5, f)], [x, lerp(12.6, 14.4, f - .1), lerp(57.6, 42.5, f - .1)], .06, '#dfe3e6')); } }
     // dug-outs
     for (const c of [-13, 13]) { solid.push(box(11, .3, 2.2, c, .2, 39.6, '#33404e')); const d = new THREE.CylinderGeometry(1.75, 1.75, 11, 20, 1, true, 0, 1.75); d.rotateZ(Math.PI / 2); const m = mesh(d, new THREE.MeshLambertMaterial({ color: '#9cc4ee', transparent: true, opacity: .42, side: THREE.DoubleSide }), false); m.position.set(c, .5, 39.2); m.rotation.x = -1.35; G.add(m); for (let i = 0; i < 12; i++) solid.push(box(.62, .75, .55, c - 5 + i * .91, .75, 39.9, '#0f3f86')); }

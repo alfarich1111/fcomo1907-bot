@@ -80,7 +80,7 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = hgt[j * N + (i + 1) % N] - hgt[j * N + (i + N - 1) % N], b = hgt[((j + 1) % N) * N + i] - hgt[((j + N - 1) % N) * N + i], v = new THREE.Vector3(-a * 1.6, -b * 1.6, 1).normalize(), k = (j * N + i) * 4; nd[k] = v.x * 127 + 128; nd[k + 1] = v.y * 127 + 128; nd[k + 2] = v.z * 127 + 128; nd[k + 3] = 255; }
   const nt = new THREE.DataTexture(nd, N, N); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.magFilter = THREE.LinearFilter; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.generateMipmaps = true; nt.needsUpdate = true;
   const water = new Water(new THREE.PlaneGeometry(9000, 9000), { textureWidth: refl, textureHeight: Math.round(refl * 1.25), waterNormals: nt, sunDirection: env.sun.value.clone(), sunColor: 0xffc489, waterColor: 0x0b2c3c, distortionScale: 1.5, fog: true });
-  water.material.fragmentShader = water.material.fragmentShader.replace('vec3( 0.1 ) + reflectionSample', 'vec3( 0.012, 0.02, 0.03 ) + reflectionSample'); water.rotation.x = -Math.PI / 2; water.position.set(600, LAKE_Y, -4300); water.material.uniforms.size.value = 5.5; scene.add(water);
+  water.material.fragmentShader = water.material.fragmentShader.replace('vec3( 0.1 ) + reflectionSample', 'vec3( 0.012, 0.02, 0.03 ) + reflectionSample'); water.rotation.x = -Math.PI / 2; water.position.set(600, LAKE_Y, -4300); water.material.uniforms.size.value = 5.5; water.userData.ghost = true; scene.add(water);
 
   // ---- town
   const wallCols = ['#e9dcc3', '#e2c9a0', '#d9b48c', '#e8e4da', '#d8a58a', '#cfc6b4', '#ead2b5', '#c9b8a0', '#dfb79a'].map((c) => new THREE.Color(c)), tiles = ['#a4573a', '#96502f', '#b0654a', '#8d5238'].map((c) => new THREE.Color(c));
@@ -197,11 +197,11 @@ export function buildWorld(scene, data, FONT, refl = 640, woods = 9500) {
     const bm = new THREE.MeshLambertMaterial({ color: '#0b3a75' }), bf = new THREE.MeshLambertMaterial({ map: bt, emissive: '#ffffff', emissiveMap: bt, emissiveIntensity: .25 });
     const ba = mesh(new THREE.BoxGeometry(W, W * 210 / 2048, 16), [bm, bm, bm, bm, bf, bm], false, false); ba.position.set(0, W * 210 / 4096 - .5, 4); gate.add(ba);
     gate.position.set(0, LAKE_Y, -330); gate.userData.w = b.max.x - b.min.x; scene.add(gate);
-    upd.push(({ t, b }) => { gate.rotation.y = t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1; });
+    upd.push(({ t, b, lakeside }) => { gate.rotation.y = lakeside ?? t < 20 ? Math.PI : 0; const s = smooth(2.2, 5.2, b[6]); gate.position.y = LAKE_Y - 66 * s; gate.visible = s < 1; });
   }
 
   // ---- seaplane of the Aero Club
-  const plane = new THREE.Group(); {
+  const plane = new THREE.Group(); plane.userData.ghost = gate.userData.ghost = true; {
     const y = '#f4f4f0', b = '#1660b4', r = '#c8102e', P = [];
     const f = new THREE.CylinderGeometry(.2, .66, 6.6, 12); f.rotateX(Math.PI / 2); f.translate(0, 0, .6); P.push(paint(f.toNonIndexed(), y));
     P.push(box(11, .16, 1.5, 0, .85, -.6, y), box(1.05, .8, 2, 0, .45, -.7, '#22384a'), box(3.6, .1, .8, 0, .1, 3.5, y), box(.12, 1.5, .9, 0, .8, 3.55, b), cyl(.5, .5, .2, 0, 0, -2.8, r), box(1.4, .02, 1.5, -4.8, .95, -.6, r), box(1.4, .02, 1.5, 4.8, .95, -.6, r));

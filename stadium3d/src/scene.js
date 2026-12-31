@@ -34,9 +34,9 @@ export async function createTour(canvas, { width, height, px = 1, samples = 4, s
   const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(width, height); composer.addPass(new RenderPass(scene, camera));
   const bp = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), .3, .6, 1.0); if (bloom) composer.addPass(bp); composer.addPass(new OutputPass());
 
-  const setPose = ([x, y, z, yaw, pitch, fov], dyaw = 0, dpitch = 0) => {
+  const setPose = ([x, y, z, yaw, pitch, fov], dyaw = 0, dpitch = 0, near = 1) => {
     camera.position.set(x, y, z); camera.rotation.set((pitch + dpitch) * Math.PI / 180, -(yaw + dyaw) * Math.PI / 180, 0);
-    const a = camera.aspect, h = Math.tan(fov * Math.PI / 360) * .8; camera.fov = a >= .8 ? fov : Math.atan(h / a) * 360 / Math.PI; camera.updateProjectionMatrix();
+    const a = camera.aspect, h = Math.tan(fov * Math.PI / 360) * .8; camera.near = near; camera.fov = a >= .8 ? fov : Math.atan(h / a) * 360 / Math.PI; camera.updateProjectionMatrix();
   };
   const c0 = new THREE.Color('#e9b98f'), c1 = new THREE.Color('#5a5266'), c2 = new THREE.Color('#0a1226');
   const update = (s) => {

@@ -1,5 +1,7 @@
 """Soundtrack of the film, synthesised from nothing (no samples, no third-party music).
-Usage: python soundtrack.py out.wav
+Usage: python soundtrack.py out.wav                      own music
+       python soundtrack.py out.wav song.wav page.wav    a given 120 bpm song (48 kHz stereo) with the stadium sounds under it;
+                                                         page.wav goes on after the film with the whole song, for the free walk
 The tempo bends by a few percent so that every stop of the camera falls on a downbeat."""
 import sys
 import numpy as np
@@ -10,6 +12,7 @@ SR, DUR = 48000, 76.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1907)
 dry, wet = np.zeros((N, 2)), np.zeros((N, 2))
+SONG = sys.argv[2] if len(sys.argv) > 2 else None
 EDGE = [0, 9.0, 18.6, 27.2, 34.6, 44.8, 55.4, 62.4, 67.6, 76.0]
 D, A, B, G = "D", "A", "B", "G"
 BARS = [[(D, 4), (G, 4), (B, 4), (A, 3)], [(D, 4), (A, 4), (B, 4), (G, 4)], [(D, 4), (A, 4), (G, 4), (A, 2)], [(B, 4), (G, 4), (A, 4)],
@@ -136,7 +139,7 @@ def crowd():
 
 
 # ---- music
-for si, bars in enumerate(BARS):
+for si, bars in enumerate([] if SONG else BARS):
     t0, t1 = EDGE[si], EDGE[si + 1]
     beat = (t1 - t0) / sum(b for _, b in bars)
     t, k = t0, 0
@@ -212,7 +215,7 @@ for i in range(4):                                                     # scorers
     for g in range([23, 15, 12, 10][i]):
         keys(74 + [0, 2, 4, 7, 9][g % 5] + 12 * (g // 10), 55.75 + i * .32 + 1.5 * (1 - (1 - (g + 1) / [23, 15, 12, 10][i]) ** (1 / 3)), .012, -.6 + .4 * i, .35)
 noise_sweep(62.6, 5.0, 180, 5200, .34)                                 # drones: "2026" becomes "2027"
-boom(67.6, .32, 40, 1.9, .9)
+boom(67.5 if SONG else 67.6, .32, 40, 1.9, .9)
 for i in range(40):                                                    # fireworks: thump, then crackle
     t = 62.4 + 3.4 + i * .26 + rng.random() * .2 + .35
     if t > 75:
@@ -229,6 +232,24 @@ ir = np.stack([filt(rng.normal(size=L), "bandpass", [180, 6500]) for _ in range(
 ir /= np.sqrt((ir ** 2).sum(0))
 rev = np.stack([fftconvolve(wet[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
 mix = filt(dry + rev * .75, "highpass", 34)
+if SONG:
+    song = wavfile.read(SONG)[1] / 32768 * 10 ** (-5.6 / 20)
+    # first drop (32.0 s in the song) on the scoreboard, second drop (176.0 s) on the finished "2027"; joined on a beat under the boom
+    A, CUT, B, X = 23.0, 62.5, 171.0, int(.03 * SR)
+    i, a, b = int(CUT * SR), int(A * SR), int(B * SR)
+    bed = np.zeros((N, 2)); up = np.sin(np.linspace(0, np.pi / 2, 2 * X))[:, None]
+    bed[:i + X] = song[a:a + i + X]; bed[i - X:i + X] *= up[::-1]
+    tail = song[b - X:b - X + N - i + X].copy(); tail[:2 * X] *= up; bed[i - X:] += tail
+    bed[:SR // 2] *= np.linspace(0, 1, SR // 2)[:, None] ** 2
+    mix += .5 * filt(mix, "highpass", 900, 1)
+    mix = bed + mix * (.052 / np.sqrt((mix[9 * SR:62 * SR] ** 2).mean()))
+    soft = lambda v: np.where(np.abs(v) < .7, v, np.sign(v) * (.7 + .16 * np.tanh((np.abs(v) - .7) / .16)))
+    out = lambda p, v: wavfile.write(p, SR, (soft(v) * 32767).astype(np.int16))
+    e = b + N - i                                                        # where the song stands when the film ends
+    out(sys.argv[3], np.concatenate([mix, song[e:int(224.6 * SR)], song[:e]]))
+    mix[-int(1.9 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(1.9 * SR)))[:, None]
+    out(sys.argv[1], mix)
+    sys.exit(print("song joined at", CUT, "free walk loops from", DUR))
 mix += .55 * filt(mix, "highpass", 700, 1) + .8 * filt(mix, "highpass", 2600, 1)       # small speakers need the top end
 mix = np.tanh(mix / np.percentile(np.abs(mix), 99.9) * .8)
 t = np.arange(N) / SR

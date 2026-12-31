@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Стадион итогов 2026</title>
-<meta name="claude:search" content="Interactive 3D model of the Stadio Giuseppe Sinigaglia on Lake Como that tells the 2026 year of Como 1907. The camera flies over the lake and stops at six places: scoreboard, Curva Ovest, main stand, Distinti, Curva Monumento and the pitch, then ends with fireworks and 2027. Viewers press a stop, drag to look around or play the whole flight with sound. Also: virtual stadium tour, year in review, football stats.">
+<meta name="claude:search" content="Interactive 3D model of the Stadio Giuseppe Sinigaglia on Lake Como that tells the 2026 year of Como 1907. The camera flies over the lake and stops at six places: scoreboard, Curva Ovest, main stand, Distinti, Curva Monumento and the pitch, then ends with fireworks and 2027. After the flight the stadium is open: viewers walk or fly anywhere, tap any seat to see the pitch from it and switch day and night, with music. Also: virtual stadium tour, year in review, football stats.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +28,11 @@ nav::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;padding:0 16px;border-radius:22px;background:transparent;font-size:21px;font-weight:600;white-space:nowrap;scroll-snap-align:center;position:relative}
 nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 @media(hover:hover){nav button:not([aria-current=true]):hover{background:var(--blue)}}
-#load{position:fixed;inset:0;background:var(--blue);display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .7s}
+#load{position:fixed;inset:0;background:var(--blue);display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .7s,background .7s}
+#load.ready{background:linear-gradient(rgba(7,27,61,0) 45%,rgba(7,27,61,.92));align-content:end;padding-bottom:max(40px,calc(env(safe-area-inset-bottom,0px) + 24px))}
+#load.ready b{display:none}
+#go,#skip{min-width:min(320px,80vw);height:58px;border-radius:29px;font-size:26px;font-weight:900}
+#go{background:#fff;color:#0a2a5c}#skip{background:var(--blue)}
 #load b{font-size:clamp(110px,30vw,250px);line-height:.8;font-weight:900}
 #load p{margin:0;font-size:24px;font-weight:600}
 #load.off{opacity:0;pointer-events:none}
@@ -36,6 +40,16 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 .flat #text{position:fixed;inset:0;width:auto;height:auto;overflow:auto;clip-path:none;background:var(--night);padding:28px max(20px,8vw);font-size:22px}
 .flat #text h2{font-size:32px;line-height:1.05;margin:22px 0 4px}.flat #text p{margin:0;max-width:62ch}
 .flat header,.flat footer,.flat #load,.flat #stage{display:none}
+.open #hint{position:fixed;top:calc(max(14px,env(safe-area-inset-top,0px)) + 84px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center}
+#fade{position:fixed;inset:0;background:var(--night);opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+.tools{display:flex;gap:10px;flex:none}
+#pad{display:flex;justify-content:space-between;align-items:flex-end;padding:0 var(--gut);pointer-events:none}
+#joy{width:124px;height:124px;border-radius:50%;background:rgba(7,27,61,.5);border:2px solid rgba(255,255,255,.55);position:relative;touch-action:none;pointer-events:auto}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff}
+#lift{display:grid;gap:10px;margin-left:auto}
+#lift button{touch-action:none;width:56px;height:56px}
+@media(pointer:fine){#joy{display:none}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -43,12 +57,14 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 <body>
 <div id="stage"><canvas id="view" aria-label="Трёхмерная модель стадиона «Джузеппе Синигалья»"></canvas></div>
 <header hidden><div><h1 id="place">«Комо»: итоги 2026</h1><p id="sub">Стадион «Джузеппе Синигалья»</p></div>
-<button class="ic" id="sound" aria-label="Включить звук" aria-pressed="false"></button></header>
+<div class="tools"><button class="ic" id="light" aria-label="Включить ночь" hidden></button><button class="ic" id="sound" aria-label="Включить звук" aria-pressed="false"></button></div></header>
 <footer hidden><p id="hint">Потяните, чтобы осмотреться</p>
+<div id="pad" hidden><div id="joy" aria-hidden="true"><i></i></div><div id="lift"><button class="ic" id="up" aria-label="Выше"><svg viewBox="0 0 24 24"><path d="M12 5l8 9-1.8 1.7L12 8.7l-6.2 7L4 14z"/></svg></button><button class="ic" id="down" aria-label="Ниже"><svg viewBox="0 0 24 24"><path d="M12 19l8-9-1.8-1.7L12 15.3l-6.2-7L4 10z"/></svg></button></div></div>
 <div class="bar"><button class="ic" id="play" aria-label="Пауза"></button><nav id="stops" aria-label="Места стадиона"></nav></div></footer>
-<div id="load"><b>2026</b><p id="stage-name" role="status">Строим стадион</p></div>
+<div id="load"><b>2026</b><p id="stage-name" role="status">Строим стадион</p><button id="go" hidden>Начать облёт</button><button id="skip" hidden>Гулять по стадиону</button></div>
+<div id="fade"></div>
 <main id="text"></main>
-<audio id="track" src="track.mp3" preload="none"></audio>
+<audio id="track" preload="auto"></audio>
 <script>/*SCRIPT*/</script>
 </body>
 </html>
