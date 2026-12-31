@@ -49,9 +49,6 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 #pad{display:flex;justify-content:space-between;align-items:flex-end;padding:0 var(--gut);pointer-events:none}
 #joy{width:124px;height:124px;border-radius:50%;background:rgba(7,27,61,.5);border:2px solid rgba(255,255,255,.55);position:relative;touch-action:none;pointer-events:auto}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff}
-#topic{display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--night);pointer-events:auto}
-#topic button{padding:0 14px;border-radius:22px;background:transparent;font-size:21px;font-weight:600}
-#topic button[aria-pressed=true]{background:#fff;color:#0a2a5c;font-weight:900}
 #lift{display:grid;gap:10px}
 #lift button{touch-action:none;width:56px;height:56px}
 @media(pointer:fine){#joy{display:none}}
@@ -64,7 +61,7 @@ nav button[aria-current=true]{background:#fff;color:#0a2a5c;font-weight:900}
 <header hidden><div><h1 id="place">«Комо»: итоги 2026</h1><p id="sub">Стадион «Джузеппе Синигалья»</p></div>
 <div class="tools"><button class="ic" id="light" aria-label="Включить ночь" hidden></button><button class="ic" id="sound" aria-label="Включить звук" aria-pressed="false"></button></div></header>
 <footer hidden><p id="hint">Потяните, чтобы осмотреться</p>
-<div id="pad" hidden><div id="joy" aria-hidden="true"><i></i></div><div id="topic" role="group" aria-label="Чьи цифры на стадионе"><button id="club" aria-pressed="true">Клуб</button><button id="channel" aria-pressed="false">Канал</button></div><div id="lift"><button class="ic" id="up" aria-label="Выше"><svg viewBox="0 0 24 24"><path d="M12 5l8 9-1.8 1.7L12 8.7l-6.2 7L4 14z"/></svg></button><button class="ic" id="down" aria-label="Ниже"><svg viewBox="0 0 24 24"><path d="M12 19l8-9-1.8-1.7L12 15.3l-6.2-7L4 10z"/></svg></button></div></div>
+<div id="pad" hidden><div id="joy" aria-hidden="true"><i></i></div><div id="lift"><button class="ic" id="up" aria-label="Выше"><svg viewBox="0 0 24 24"><path d="M12 5l8 9-1.8 1.7L12 8.7l-6.2 7L4 14z"/></svg></button><button class="ic" id="down" aria-label="Ниже"><svg viewBox="0 0 24 24"><path d="M12 19l8-9-1.8-1.7L12 15.3l-6.2-7L4 10z"/></svg></button></div></div>
 <div class="bar"><button class="ic" id="play" aria-label="Пауза"></button><nav id="stops" aria-label="Места стадиона"></nav></div></footer>
 <div id="load"><b>2026</b><p id="stage-name" role="status">Строим стадион</p></div>
 <a id="link" href="https://t.me/FComo1907" target="_blank" rel="noopener" aria-label="Канал t.me/FComo1907" hidden></a>

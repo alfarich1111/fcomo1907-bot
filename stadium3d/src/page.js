@@ -1,6 +1,6 @@
 import { createTour } from './scene.js';
 import { THREE } from './util.js';
-import { createWalk, SPOTS, CHANNEL_SPOTS } from './walk.js';
+import { createWalk, SPOTS } from './walk.js';
 import { pose, stateAt, STARTS, CH, REST_T, LABELS, DURATION } from './tour.js';
 import { YEAR as Y, CHANNEL as C, PLACES } from './content.js';
 
@@ -30,7 +30,7 @@ RECAP.forEach((t, i) => { const h = document.createElement('h2'), p = document.c
 
 let T, W, t = 0, amb = 0, held = 0, mode = 'wait', until = DURATION, seek = null, cur = -2, soundOn = false, stopped = false, looked = false;
 let yaw = 0, pit = 0, zoom = 1, yawT = 0, pitT = 0, zoomT = 1, dragging = false;
-let night = true, k = 1, show = 0, topic = 'club', age = 60; // free walk: time of day, age of the fireworks, whose numbers the stadium shows and since when
+let night = true, k = 1, show = 0; // free walk: time of day, age of the fireworks
 const aria = (id, s) => $(id).setAttribute('aria-label', s), chips = (list, act) => $('stops').replaceChildren(...list.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.id = `stop-${i + 1}`; b.textContent = n; b.onclick = () => act(i); return b; }));
 
 // ---- sound: the film mix up to the end of the flight, after it the whole song in a circle
@@ -62,11 +62,11 @@ function go(i) {
   if (t > a && t < b) { setMode('play'); return; }
   seek = { from: t, to: a, x: 0, d: clamp(1 + Math.abs(a - t) / 16, 1.2, 4) }; setMode('seek');
 }
-const film = () => { cur = -2; $('pad').hidden = $('light').hidden = true; topic = 'club'; chips(NAMES, go); $('stops').scrollLeft = 0; };
+const film = () => { cur = -2; $('pad').hidden = $('light').hidden = true; chips(NAMES, go); $('stops').scrollLeft = 0; };
 const replay = () => cut(() => { $('end').hidden = true; document.querySelector('footer').hidden = false; film(); yaw = pit = yawT = pitT = 0; zoom = zoomT = 1; back = 0; t = calm ? REST[0] : 0; amb = 0; until = DURATION; setMode(calm ? 'hold' : 'play'); });
 /** The film is over: play it again or go into the stadium. */
 const finish = () => { t = DURATION; setMode('end'); $('end').hidden = false; document.querySelector('footer').hidden = true; };
-$('again').onclick = () => replay(); $('watch').onclick = () => { $('end').hidden = true; document.querySelector('footer').hidden = false; enter(); };
+$('again').onclick = () => replay(); $('watch').onclick = () => cut(() => { $('end').hidden = true; document.querySelector('footer').hidden = false; enter(); });
 const cut = (f) => { $('fade').classList.add('on'); setTimeout(() => { f(); $('fade').classList.remove('on'); }, calm ? 0 : 380); };
 $('play').onclick = () => {
   if (mode === 'free') return replay();
@@ -78,11 +78,9 @@ $('play').onclick = () => {
 function enter() {
   const p = pose(t); W.set([p[0], p[1], p[2], p[3] + yaw, clamp(p[4] + pit, -80, 80)]); W.moved = false;
   night = true; k = stateAt(t).k; show = t - FIREWORKS + held; zoom = zoomT = 1; looked = false; cur = -3;
-  age = 60; places(); $('pad').hidden = $('light').hidden = false; lamp(); $('place').textContent = 'Стадион открыт'; $('sub').textContent = 'Карта: © OpenStreetMap'; $('stops').scrollLeft = 0; setMode('free');
+  chips(SPOTS.map((s) => s[0]), (i) => { W.spot(SPOTS[i], night); zoomT = innerWidth < innerHeight * .8 ? SPOTS[i][6] ?? 1 : 1; looked = true; mark(i); }); $('pad').hidden = $('light').hidden = false; lamp(); $('place').textContent = 'Стадион открыт'; $('sub').textContent = 'Карта: © OpenStreetMap'; $('stops').scrollLeft = 0; setMode('free');
   W.fly(-2, 30, 34, 360, -1);
 }
-const places = () => { const L = topic === 'club' ? SPOTS : CHANNEL_SPOTS; chips(L.map((s) => s[0]), (i) => { W.spot(L[i], night); mark(i); }); $('stops').scrollLeft = 0; for (const id of ['club', 'channel']) $(id).setAttribute('aria-pressed', id === topic); };
-for (const id of ['club', 'channel']) $(id).onclick = () => { if (topic === id) return; topic = id; age = 0; places(); W.spot((id === 'club' ? SPOTS : CHANNEL_SPOTS)[0], night); mark(0); looked = true; };
 const mark = (i) => [...$('stops').children].forEach((b, j) => { b.setAttribute('aria-current', j === i); if (j === i) $('stops').scrollTo({ left: b.offsetLeft - ($('stops').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); });
 const lamp = () => { $('light').innerHTML = night ? ICON.sun : ICON.moon; aria('light', night ? 'Включить день' : 'Включить ночь'); };
 $('light').onclick = () => { night = !night; if (night) show = 0; lamp(); };
@@ -154,18 +152,18 @@ const frame = (now) => {
     if (t >= until) { t = until; if (until === DURATION) finish(); else setMode('hold'); }
   }
   else if (mode === 'seek') { seek.x = Math.min(1, seek.x + dt / seek.d); t = seek.from + (seek.to - seek.from) * ease(seek.x); if (seek.x >= 1) setMode('play'); }
-  else if (mode === 'free') { age += dt; W.step(dt, input()); k += clamp((night ? 1 : .04) - k, -dt / 2.5, dt / 2.5); if (night && k > .6) show += dt; else if (!night && k < .6) show = 0; else if (show) show += dt; }
+  else if (mode === 'free') { W.step(dt, input()); k += clamp((night ? 1 : .04) - k, -dt / 2.5, dt / 2.5); if (night && k > .6) show += dt; else if (!night && k < .6) show = 0; else if (show) show += dt; }
   else held += dt;
   if (mode === 'play' && !dragging) { const f = Math.exp(-dt * .9); yawT *= f; pitT *= f; zoomT = 1 + (zoomT - 1) * f; }
   const f = 1 - Math.exp(-dt * 9); yaw += (yawT - yaw) * f; pit += (pitT - pit) * f; zoom += (zoomT - zoom) * f;
   back = clamp(back + (mode === 'hold' && t > (WIDE[cur] ?? 1e9) ? dt / 2.4 : -dt / 1.2), 0, 1); if (calm) back = cur in WIDE ? 1 : 0;
   draw(); label(); hint();
 };
-const OPEN = { t: DURATION, free: true, b: [20, 60, 60, 60, 60, 60, 0], c: [0, 0, 0, 0] }; // every recap in its place
+const OPEN = { t: DURATION, free: true, b: [20, 60, 60, 60, 60, 60, 0], c: [0, 0, 0, 0] }; // everything the flight showed, the club's and the channel's, in its place at once
 const draw = () => {
   if (mode === 'free') {
     const a = W.y - W.floor(W.x, W.z); T.setPose([W.x, W.y, W.z, W.yaw, W.pitch, W.fov() * zoom], 0, 0, a < 30 ? .35 : 1);
-    T.update({ ...OPEN, time: amb, k, flood: k > .3 ? 1 : 0, b: [...(topic === 'club' ? [age, age, 60, age, age, age] : [60, 60, 60, 60, 60, 60]), show], c: topic === 'club' ? [0, 0, 0, 0] : [age + 1.2, age, age, age], planeT: night ? -1 : (amb % 38) / 11, north: W.z < -470, lakeside: W.z < -319 }); T.render(); return;
+    T.update({ ...OPEN, time: amb, k, flood: k > .3 ? 1 : 0, b: [...OPEN.b.slice(0, 6), show], planeT: night ? -1 : (amb % 38) / 11, north: W.z < -470, lakeside: W.z < -319 }); T.render(); return;
   }
   const q = ease(back), row = ROW(), p = pose(t).map((v, i) => v + (row[i] - v) * q), s = stateAt(t); p[5] *= zoom; s.time = amb; if (mode === 'end') s.b[6] += held; plate(); T.setPose(p, yaw, pit); T.update(s); T.render();
 };
@@ -185,11 +183,11 @@ const paint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r,
     $('stage-name').textContent = 'Включаем свет'; await paint();
     // compile and upload everything up front, or the first visit to each stand stutters
     for (const q of [0, 13, 40, 70, 77, 85, 92, 104]) { t = q; draw(); await paint(); }
-    t = 0; draw(); T.update({ ...OPEN, k: 0, flood: 0, time: 0, planeT: -1 }); W = createWalk(T, calm); film(); draw(); T.world.skip = touch ? 2 : 1;
+    t = 0; draw(); T.update({ ...OPEN, k: 0, flood: 0, time: 0, planeT: -1 }); for (const a of [90, 180, 270]) { T.setPose([a === 90 ? -50 : a === 270 ? 50 : 0, 25, a === 180 ? -50 : 0, a, -8, 70]); T.render(); await paint(); } W = createWalk(T, calm); film(); draw(); T.world.skip = touch ? 2 : 1;
     $('stage-name').textContent = 'Загружаем музыку'; await Promise.race([loaded, new Promise((r) => setTimeout(r, 8000))]); loaded.then(() => sync());
     document.querySelector('header').hidden = document.querySelector('footer').hidden = false; $('load').classList.add('off'); setTimeout(() => { $('load').hidden = true; }, 800);
     soundOn = true; speaker(); t = calm ? REST[0] : 0; setMode(calm ? 'hold' : 'play');
-    cv.addEventListener('webglcontextlost', flat); window.tour = { go, enter, W, T, at: () => ({ t: +t.toFixed(2), mode, cur, topic, step, scale: +real().toFixed(2), soundOn, k: +k.toFixed(2), show: +show.toFixed(1), pos: [W.x, W.y, W.z, W.yaw, W.pitch].map((v) => +v.toFixed(1)), floor: +W.floor(W.x, W.z).toFixed(2) }), set: (v) => { t = v; } };
+    cv.addEventListener('webglcontextlost', flat); window.tour = { go, enter, W, T, at: () => ({ t: +t.toFixed(2), mode, cur, step, scale: +real().toFixed(2), soundOn, k: +k.toFixed(2), show: +show.toFixed(1), pos: [W.x, W.y, W.z, W.yaw, W.pitch].map((v) => +v.toFixed(1)), floor: +W.floor(W.x, W.z).toFixed(2) }), set: (v) => { t = v; } };
     requestAnimationFrame((x) => { last = x; frame(x); });
   } catch (e) { console.error(e); flat(); }
 })();

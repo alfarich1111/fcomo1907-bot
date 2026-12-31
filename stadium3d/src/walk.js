@@ -19,20 +19,21 @@ function topView({ renderer, scene }, half, n, thin) {
   return (x, z) => { const u = clamp((x + half) / cell - .5, 0, n - 1.001), v = clamp((z + half) / cell - .5, 0, n - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + n] * (1 - a) + h[k + n + 1] * a) * b; };
 }
 
-/** name, x, z, height above the floor, yaw, pitch */
+/** name, x, z, height above the floor, yaw, pitch, zoom on tall screens */
 const LAKE = ['С озера', 30, -430, 5, 186, 5], SKY = ['С высоты', -190, 170, 105, 48, -22];
 export const SPOTS = [
-  ['Газон', 28, 0, EYE, 270, 7], ['11 метров', 41.5, 0, EYE, 90, 4], ['Скамейка', -13, 38.7, EYE, 4, 1], ['Curva Ovest', -78, 5, EYE, 92, -9], ['Distinti', -6, -54, EYE, 178, 2],
-  ['Главная трибуна', 1, 51, EYE, 0, -8], ['Curva Monumento', 0, 0, EYE, 268, -6], LAKE, SKY,
+  // the club's year
+  ['Год клуба', 58, -13.3, 17.4, 90, 9.6], ['77 очков', -19, 22.75, 18, 270, -3], ['4-е место', 1, -50, EYE, 180, 7], ['Лига чемпионов', -1, 36, 20, 0, -6, 1.25], ['Оборона', 8, 4, 30, 90, -8, 1.25], ['Бомбардиры', 4, 0, EYE, 270, 7],
+  // the channel's year
+  ['Год канала', 58, 13.3, 17.4, 90, 9.6], ['По месяцам', -25, 0, 24, 90, -13], ['Лучшие посты', 1, -6, 8, 180, 0, 1.25], ['Подписчики', -15, -15, 20, 270, -3],
+  ['Скамейка', -13, 38.7, EYE, 4, 1], ['Curva Ovest', -78, 5, EYE, 92, -9], LAKE, SKY,
 ];
-export const CHANNEL_SPOTS = [['Год канала', 56, 0, 17.4, 90, 9.6], ['По месяцам', -46, 0, 20, 90, 0], ['Лучшие посты', -1, 28, 14, 0, -6], ['Подписчики', -4, 0, 20, 270, -2.2], ['График с газона', -30, 4, EYE, 90, 9], LAKE, SKY];
 
 export function createWalk(T, calm) {
   const fine = topView(T, 220, 1100, true), wide = topView(T, 1500, 1024, false), floor = (x, z) => {
     if (Math.max(Math.abs(x), Math.abs(z)) > 215) return wide(x, z); const h = fine(x, z);
     return Math.abs(x + 1) < 54 && z < -38.9 && z > -60 ? Math.max(h, 3.25 + (-38.9 - z) / 21.1 * 11.75) : h; // on top of the banners
   };
-  { const { I, O } = T.stadium.monu, s = SPOTS.find((q) => q[0] === 'Curva Monumento'), m = (c) => I[30][c] + (O[30][c] - I[30][c]) * .6; s[1] = m(0); s[2] = m(1); s[4] = Math.atan2(-s[1], s[2]) / RAD; }
   const w = { x: 0, y: 30, z: 0, yaw: 0, pitch: 0, floor, moved: false }, v = [0, 0, 0]; let trip = null, down = false;
   const ring = new THREE.Mesh(new THREE.RingGeometry(.75, 1, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthTest: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; T.scene.add(ring);
   w.set = ([x, y, z, yaw, pitch]) => { Object.assign(w, { x, y, z, yaw: ((yaw % 360) + 360) % 360, pitch }); v.fill(0); down = false; trip = null; };
@@ -60,7 +61,8 @@ export function createWalk(T, calm) {
     const alt = w.y - floor(w.x, w.z) - EYE, sp = clamp(5.5 + alt * .8, 5.5, 85) * (fast ? 2.4 : 1), c = Math.cos(w.yaw * RAD), s = Math.sin(w.yaw * RAD), f = 1 - Math.exp(-dt * 7);
     const T0 = [(s * fwd + c * side) * sp, up * Math.max(6, sp * .7) + (alt > 5 ? Math.sin(w.pitch * RAD) * fwd * sp : 0), (-c * fwd + s * side) * sp]; for (let i = 0; i < 3; i++) v[i] += (T0[i] - v[i]) * f;
     if (up > 0) down = false; if (Math.hypot(...T0) > .5) w.moved = true;
-    const free = (x, z) => Math.hypot(x, z) < LIMIT && floor(x, z) + EYE < w.y + 3.4; let x = w.x + v[0] * dt, z = w.z + v[2] * dt;
+    // look a little ahead as well, or a wall is climbed bit by bit
+    const ok = (x, z, up) => Math.hypot(x, z) < LIMIT && floor(x, z) + EYE < w.y + up, free = (x, z) => { const l = Math.hypot(x - w.x, z - w.z) || 1; return ok(x, z, 3.4) && ok(x + (x - w.x) / l * .6, z + (z - w.z) / l * .6, 3.7); }; let x = w.x + v[0] * dt, z = w.z + v[2] * dt;
     if (!free(x, z)) { if (free(x, w.z)) z = w.z; else if (free(w.x, z)) x = w.x; else { x = w.x; z = w.z; v[0] = v[2] = 0; } }
     w.x = x; w.z = z; w.y = Math.min(420, w.y + v[1] * dt); const g = floor(x, z) + EYE;
     if (down || w.y < g) { w.y += (g - w.y) * (1 - Math.exp(-dt * 13)); if (up <= 0) down = true; }

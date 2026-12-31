@@ -3,22 +3,24 @@ import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
 import { YEAR, CHANNEL } from './content.js';
 import { drawTable, buildMonths, drawPost } from './channel.js';
 
-// is the stadium showing the channel now? In the finale it is the club's again
-const onAir = ({ c, b, free }) => c[0] > 0 && (free || !(b[6] > 0));
+// During the flight club and channel take turns; is it the channel's turn? In the finale it is the club's again.
+const onAir = ({ c, b }) => c[0] > 0 && !(b[6] > 0);
+// The open stadium (state.free) shows both at once and for good: what only it needs hangs in the group `open`.
 
 const cnt = (v, p, d = 1.1) => Math.round(v * easeOut(p / d));
 const center = (g) => { g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.max.x + b.min.x) / 2, -b.min.y, 0); return b.max.x - b.min.x; };
 
+const TWIN = 13.3; export const SCORERS_X = -28;
 export function buildBoards(scene, st, FONT, img, gate) {
-  const upd = [], G = new THREE.Group(); scene.add(G);
+  const upd = [], G = new THREE.Group(), open = new THREE.Group(); scene.add(G); G.add(open); upd.push(({ free }) => { open.visible = !!free; });
   const crest = (x, k, cx, cy, s, halo) => { const im = img.crests[k], r = Math.min(s / im.width, s / im.height), w = im.width * r, h = im.height * r; if (halo) { x.save(); x.shadowColor = '#fff'; x.shadowBlur = s * .05; for (let i = 0; i < 4; i++) x.drawImage(im, cx - w / 2, cy - h / 2, w, h); x.restore(); } x.drawImage(im, cx - w / 2, cy - h / 2, w, h); };
   const waves = (x, w, h, y, c) => { x.strokeStyle = c; x.lineWidth = h * .016; for (let j = 0; j < 3; j++) { x.beginPath(); for (let i = 0; i <= 60; i++) { const X = i / 60 * w, Y = y + j * h * .045 + Math.sin(i / 60 * 6.28 + j * .5) * h * .022; i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } };
 
   // ---------- 1. big screen over Curva Monumento
   {
     const W = 24, H = 18.6, X = 100.5, Y = 26.4, cw = 1280, ch = 992, t = canvasTex(cw, ch, null), x = t.ctx;
-    const m = new THREE.MeshBasicMaterial({ map: t }); const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); p.position.set(X, Y, 0); p.rotation.y = -Math.PI / 2; G.add(p);
-    const L = [box(1.2, H + 1.2, W + 1.2, X + .68, Y, 0, '#15181d')]; for (const z of [-9, 0, 9]) { L.push(beam([X + .9, 0, z], [X + .9, Y - 8, z], .32, '#8d949c'), beam([X + 6, 0, z], [X + .9, Y - 6, z], .24, '#8d949c')); } for (const y of [5, 10]) L.push(beam([X + .9, y, -9], [X + .9, y, 9], .16, '#8d949c')); G.add(mesh(merge(L), vcMat()));
+    const m = new THREE.MeshBasicMaterial({ map: t }), scr = new THREE.Group(), pg = new THREE.PlaneGeometry(W, H), p = new THREE.Mesh(pg, m); p.position.set(X, Y, 0); p.rotation.y = -Math.PI / 2; scr.add(p); G.add(scr);
+    const L = [box(1.2, H + 1.2, W + 1.2, X + .68, Y, 0, '#15181d')]; for (const z of [-9, 0, 9]) { L.push(beam([X + .9, 0, z], [X + .9, Y - 8, z], .32, '#8d949c'), beam([X + 6, 0, z], [X + .9, Y - 6, z], .24, '#8d949c')); } for (const y of [5, 10]) L.push(beam([X + .9, y, -9], [X + .9, y, 9], .16, '#8d949c')); const fr = mesh(merge(L), vcMat()); scr.add(fr);
     let last = ''; const A = YEAR.all;
     const base = () => { const g = x.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, '#0b3f8c'); g.addColorStop(1, '#062456'); x.fillStyle = g; x.fillRect(0, 0, cw, ch); };
     const main = (s) => {
@@ -35,7 +37,9 @@ export function buildBoards(scene, st, FONT, img, gate) {
     };
     const idle = () => { base(); waves(x, cw, ch, 760, 'rgba(255,255,255,.16)'); crest(x, 'como', cw / 2, 430, 560, 1); };
     const def = () => { base(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = F(250); x.fillText('Лучшая', cw / 2, 380); x.fillText('оборона', cw / 2, 620); x.font = F(120, 600); x.fillStyle = '#a9d2ff'; x.fillText('Серии А в 2026 году', cw / 2, 800); };
-    upd.push((st8) => { const { b, k, c } = st8;
+    // open stadium: two screens side by side, the club's and the channel's
+    const t2 = canvasTex(cw, ch, (y) => { const g = y.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, '#0b3f8c'); g.addColorStop(1, '#062456'); y.fillStyle = g; y.fillRect(0, 0, cw, ch); drawTable(y, cw, ch, 9, crest); }), p2 = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: t2 })); p2.position.set(X, Y, TWIN); p2.rotation.y = -Math.PI / 2; const f2 = mesh(fr.geometry, fr.material); f2.position.z = TWIN; open.add(p2, f2);
+    upd.push((st8) => { const { b, k, c, free } = st8; scr.position.z = free ? -TWIN : 0; p2.material.color.setScalar(lerp(1.0, 1.06, k));
       if (onAir(st8)) { const s = Math.min(4, Math.max(0, c[0] - 1.9)), key = 'c' + s.toFixed(2); if (key !== last) { last = key; if (s > 0) { base(); drawTable(x, cw, ch, s, crest); } else idle(); t.needsUpdate = true; } m.color.setScalar(lerp(1.0, 1.06, k)); return; }
       const mode = b[0] > 0 ? 'm' : b[4] > 0 ? 'd' : 'i', key = mode === 'm' ? 'm' + Math.min(4, b[0]).toFixed(2) : mode; if (key !== last) { last = key; mode === 'm' ? main(b[0]) : mode === 'd' ? def() : idle(); t.needsUpdate = true; } m.color.setScalar(lerp(1.0, 1.06, k));
     });
@@ -44,15 +48,22 @@ export function buildBoards(scene, st, FONT, img, gate) {
   // ---------- 2. Curva Ovest: seat mosaic (stadium.js) + LED board on the top wall
   {
     const W = 38, H = 9.6, cw = 1520, ch = 384, t = canvasTex(cw, ch, null), x = t.ctx, X = st.ovest.xb - .5, Y = st.ovest.top + 2.2 + H / 2, m = new THREE.MeshBasicMaterial({ map: t }), p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m);
-    p.position.set(X, Y, 0); p.rotation.y = Math.PI / 2; G.add(p); const L = [box(.8, H + .8, W + .8, X - .45, Y, 0, '#15181d')]; for (const z of [-15, -5, 5, 15]) L.push(beam([X - .6, 0, z], [X - .6, Y, z], .22, '#8d949c')); G.add(mesh(merge(L), vcMat()));
-    let last = -1, wasOn = false; upd.push((st8) => { const { b, k, free, c } = st8, on = onAir(st8);
+    p.position.set(X, Y, 0); p.rotation.y = Math.PI / 2; const L = [box(.8, H + .8, W + .8, X - .45, Y, 0, '#15181d')]; for (const z of [-15, -5, 5, 15]) L.push(beam([X - .6, 0, z], [X - .6, Y, z], .22, '#8d949c')); const one = new THREE.Group(); one.add(p, mesh(merge(L), vcMat())); G.add(one);
+    const S = [];
+    for (const [z, w, a, b] of [[22.75, 28, 'очков в Серии А за год', `Больше только у «Интера»: ${YEAR.league.inter}`], [-15, 40, 'подписчиков в @FComo1907', 'Спасибо, что вы с нами!']]) {
+      const tx = canvasTex(w * 40, ch, (y, q) => { y.fillStyle = '#072a60'; y.fillRect(0, 0, q, ch); y.textBaseline = 'alphabetic'; y.textAlign = 'center'; y.fillStyle = '#fff'; fit(y, a, 184, q - 80, q / 2, 168); y.fillStyle = '#a9d2ff'; fit(y, b, 132, q - 90, q / 2, 326, 600); });
+      const o = new THREE.Mesh(new THREE.PlaneGeometry(w, H), new THREE.MeshBasicMaterial({ map: tx })); o.position.set(X + .9, Y, z); o.rotation.y = Math.PI / 2; open.add(o); S.push(box(.8, H + .8, w + .8, X + .45, Y, z, '#15181d')); for (const s of [-.4, 0, .4]) S.push(beam([X - .1, 0, z + s * w], [X - .1, Y, z + s * w], .22, '#8d949c'));
+    }
+    const up = 7.4; for (const f of st.ovest.flags) S.push(beam([X + .5, Y + H / 2, f.position.z], [X + .5, Y + H / 2 + 4, f.position.z], .07, '#dfe3e6')); open.add(mesh(merge(S), vcMat())); const fy = st.ovest.flags[0].position.y; // the flags move up onto the boards
+    upd.push(({ free }) => { one.visible = !free; for (const f of st.ovest.flags) f.position.y = fy + (free ? up : 0); });
+    let last = -1, wasOn = false; upd.push((st8) => { const { b, k, free, c } = st8, on = onAir(st8); if (free) { st.ovest.picture(2); st.ovest.flip.value = 1; st.ovest.glow.value = .8; last = -1; return; }
       const back = !free && c[3] > 0 && b[6] > 0 ? 1 - smooth(.1, 1.9, b[6]) : 0; st.ovest.picture(on || back ? 1 : 0); // the seats turn back as the camera leaves
       if (on !== wasOn) { wasOn = on; last = -1; }
       if (on || back) {
         const s = back ? 0 : clamp(c[3] - 1.9, 0, 3); st.ovest.flip.value = back || smooth(.7, 2.6, c[3]); st.ovest.glow.value = Math.max(smooth(.3, .8, k) * .5, .8 * smooth(0, 1, c[3])); m.color.setScalar(1.02); if (Math.abs(s - last) < .005) return; last = s; if (!s) return led(0);
         x.fillStyle = '#072a60'; x.fillRect(0, 0, cw, ch); x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.globalAlpha = smooth(0, .35, s); x.fillStyle = '#fff'; fit(x, 'подписчиков в @FComo1907', 184, cw - 80, cw / 2, 168); x.globalAlpha = smooth(.6, 1, s); x.fillStyle = '#a9d2ff'; fit(x, 'Спасибо, что вы с нами!', 132, cw - 90, cw / 2, 326, 600); x.globalAlpha = 1; t.needsUpdate = true; return;
       }
-      const off = b[4] > 0 && !free, s = off ? 0 : clamp(b[1] - 1.7, 0, 3); st.ovest.flip.value = off ? 0 : b[1] > 0 ? smooth(.7, 2.6, b[1]) : 0; st.ovest.glow.value = Math.max(smooth(.3, .8, k) * .5, b[1] > 0 ? .8 * smooth(0, 1, b[1]) : 0); m.color.setScalar(1.02);
+      const off = b[4] > 0, s = off ? 0 : clamp(b[1] - 1.7, 0, 3); st.ovest.flip.value = off ? 0 : b[1] > 0 ? smooth(.7, 2.6, b[1]) : 0; st.ovest.glow.value = Math.max(smooth(.3, .8, k) * .5, b[1] > 0 ? .8 * smooth(0, 1, b[1]) : 0); m.color.setScalar(1.02);
       if (Math.abs(s - last) < .005) return; last = s; led(s);
     });
     function led(s) {
@@ -72,7 +83,8 @@ export function buildBoards(scene, st, FONT, img, gate) {
 
   // ---------- 4. Distinti: six supporters' banners rolled down over the seats
   {
-    const d = st.distinti, bw = d.L / 6, A = new THREE.Vector3(0, 2.75, -38.9), B = new THREE.Vector3(0, 14.5, -60), len = A.distanceTo(B), dir = B.clone().sub(A).normalize(), nor = new THREE.Vector3(0, -dir.z, dir.y).normalize(), W = 15.8, mats = [], posts = [];
+    const d = st.distinti, bw = d.L / 6, mats = [], posts = [], stay = [], slope = (a, b, w) => { const A = new THREE.Vector3(0, ...a), B = new THREE.Vector3(0, ...b), dir = B.clone().sub(A).normalize(); return { uA: { value: A }, uD: { value: dir }, uN: { value: new THREE.Vector3(0, -dir.z, dir.y).multiplyScalar(Math.sign(w)) }, uL: { value: A.distanceTo(B) }, uW: { value: w } }; };
+    const NORTH = slope([2.75, -38.9], [14.5, -60], 15.8), SOUTH = slope([2.8, 41.2], [11.2, 56.2], -11.2); // w < 0: read from the north
     YEAR.ucl.forEach((g, i) => {
       const lost = g.res === 'Поражение', bg = i % 2 ? '#f4f6fa' : '#0d4aa3', fg = i % 2 ? '#0b2f6b' : '#ffffff', sub = i % 2 ? '#3c5f95' : '#b9dcff';
       const t = canvasTex(712, 1088, (x, w, h) => {
@@ -80,18 +92,21 @@ export function buildBoards(scene, st, FONT, img, gate) {
         crest(x, g.crest, w / 2, 218, 300, !(i % 2)); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = fg; fit(x, g.name, 140, w - 60, w / 2, 516); x.font = F(400); x.fillText(g.score, w / 2, 846);
         x.fillStyle = lost ? '#d3202f' : fg; fit(x, g.res, 104, w - 60, w / 2, 948); x.fillStyle = sub; fit(x, g.where, 66, w - 60, w / 2, 1024, 600);
       });
-      hang(t, i, mats); hang(canvasTex(712, 1088, (x, w, h) => drawPost(x, w, h, CHANNEL.posts[i], i)), i, posts);
+      const pt = canvasTex(712, 1088, (x, w, h) => drawPost(x, w, h, CHANNEL.posts[i], i)); hang(t, d.xa + bw * (i + .5), mats); hang(pt, d.xa + bw * (i + .5), posts); hang(pt, 1 + 13 * (2.5 - i), stay, SOUTH, open);
     });
-    function hang(t, i, to) {
+    function hang(t, x, to, on = NORTH, where = G) {
       const geo = new THREE.PlaneGeometry(1, 1, 10, 70), u = { uP: { value: 0 }, uT: env.time };
       const m = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: '#fff', emissiveMap: t, emissiveIntensity: .1 }); m.onBeforeCompile = (s) => {
-        Object.assign(s.uniforms, u, { uA: { value: A }, uD: { value: dir }, uN: { value: nor } });
-        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uP,uT; uniform vec3 uA,uD,uN;
-          vec3 cloth(vec2 q){ float L=${len.toFixed(3)}, r=mix(.25,.95,1.-uP), e=(1.-uP)*L, s=q.y*L; vec3 p=uA+vec3(q.x*${W.toFixed(2)},0.,0.); if(s>=e){ float w=sin(q.x*9.+uT*2.1+s*.35)*.10+sin(s*1.1-uT*2.6+q.x*4.)*.12; p+=uD*s+uN*(.25+w); } else { float a=(e-s)/r; float rr=r*(1.-.02*a); p+=uD*(e-sin(a)*rr)+uN*(.25+r-cos(a)*rr); } return p; }`)
+        Object.assign(s.uniforms, u, on);
+        s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uP,uT,uL,uW; uniform vec3 uA,uD,uN;
+          vec3 cloth(vec2 q){ float L=uL, r=mix(.25,.95,1.-uP), e=(1.-uP)*L, s=q.y*L; vec3 p=uA+vec3(q.x*uW,0.,0.); if(s>=e){ float w=sin(q.x*9.+uT*2.1+s*.35)*.10+sin(s*1.1-uT*2.6+q.x*4.)*.12; p+=uD*s+uN*(.25+w); } else { float a=(e-s)/r; float rr=r*(1.-.02*a); p+=uD*(e-sin(a)*rr)+uN*(.25+r-cos(a)*rr); } return p; }`)
           .replace('#include <beginnormal_vertex>', 'vec3 c0=cloth(position.xy+vec2(0.,.5)); vec3 c1=cloth(position.xy+vec2(.03,.5)); vec3 c2=cloth(position.xy+vec2(0.,.512)); vec3 objectNormal=normalize(cross(c1-c0,c2-c0)); ').replace('#include <begin_vertex>', 'vec3 transformed=c0;');
       };
-      const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.position.x = d.xa + bw * (i + .5); G.add(o); to.push([m, u, o]);
+      const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.position.x = x; where.add(o); to.push([m, u, o]);
     }
+    // open stadium: the channel's posts hang on the main stand, their title is on the edge of the roof
+    for (const [m, u] of stay) { u.uP.value = 1; m.emissiveIntensity = .42; }
+    { const s = canvasTex(1204, 86, (x, w, h) => { x.fillStyle = '#072a60'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, CHANNEL.postsLine, 76, w - 60, w / 2, h / 2 + 5); }); for (const x of [-27.6, 29.6]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(20, 20 * 86 / 1204), new THREE.MeshBasicMaterial({ map: s })); o.position.set(x, 14.55, 40.7); o.rotation.y = Math.PI; open.add(o); } }
     const [t, tc] = [YEAR.uclLine, CHANNEL.postsLine].map((s) => canvasTex(4096, 104, (x, w, h) => { x.fillStyle = '#072a60'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < 3; i++) fit(x, s, 86, w / 3 - 90, w * (i + .5) / 3, h / 2 + 5); })), sm = new THREE.MeshBasicMaterial({ map: t }), sp = new THREE.Mesh(new THREE.PlaneGeometry(d.L, d.L * 104 / 4096), sm); sp.position.set((d.xa + d.xe) / 2, 16.4, -60.4); G.add(sp); G.add(mesh(box(d.L, 3.1, .3, (d.xa + d.xe) / 2, 16.4, -60.65, '#15181d'), vcMat())); const bk = canvasTex(2048, 56, (x, w, h) => { x.fillStyle = '#0d4aa3'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '6px'; x.font = F(44); x.fillText('STADIO SINIGAGLIA', w * .25, h / 2 + 3); x.fillText('COMO 1907', w * .75, h / 2 + 3); }), bp = new THREE.Mesh(new THREE.PlaneGeometry(d.L, 3.1), new THREE.MeshLambertMaterial({ map: bk, emissive: '#fff', emissiveMap: bk, emissiveIntensity: .2 })); bp.position.set((d.xa + d.xe) / 2, 16.4, -60.85); bp.rotation.y = Math.PI; G.add(bp);
     upd.push((st8) => { const { b, c } = st8, on = onAir(st8); for (const [L, a, q, act] of [[mats, b[3], .62, !on], [posts, c[2], .28, on]]) L.forEach(([m, u, o], i) => { u.uP.value = act ? smooth(0, 1.15, a - i * q) : 0; o.visible = u.uP.value > .002; m.emissiveIntensity = .22; }); sm.map = on ? tc : t; sm.color.setScalar(.12 + .92 * smooth(0, .6, on ? c[2] : b[3])); });
   }
@@ -120,10 +135,11 @@ export function buildBoards(scene, st, FONT, img, gate) {
     });
     const t = canvasTex(1536, 640, (x, W, H) => { x.clearRect(0, 0, W, H); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; fit(x, 'Бомбардиры года', 330, W - 40, W / 2, 290); fit(x, '«Комо», все турниры 2026', 190, W - 40, W / 2, 530, 600); });
     const tm = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 }), tp = new THREE.Mesh(new THREE.PlaneGeometry(17.5, 9.4), tm); tp.rotation.set(-Math.PI / 2, 0, Math.PI / 2); tp.position.set(5.2, .06, 0); G.add(tp);
-    upd.push(buildMonths(G)); upd.push(({ b, c }) => {
+    upd.push(buildMonths(G)); upd.push(({ b, c, free }) => {
+      const shift = free ? SCORERS_X - X : 0; tp.position.x = 5.2 + shift; // open stadium: scorers and chart face each other across the centre circle
       const s = b[5], out = smooth(0, 1.4, c[0]); tm.opacity = .93 * smooth(0, .8, s) * (1 - out); tp.visible = tm.opacity > .01;
       cols.forEach((c, i) => {
-        const p = easeOut((s - .35 - i * .32) / 1.5) * (1 - out), n = Math.round(c.s.goals * p); c.g.visible = p > .001; if (!c.g.visible) return; const y = c.h * p; c.o.position.y = y - c.h / 2; c.p.position.set(0, y + c.ih / 2 - .02, 0); c.p.scale.y = 1; c.sh.material.opacity = .55 * p; c.pm.color.setScalar(.96);
+        const p = easeOut((s - .35 - i * .32) / 1.5) * (1 - out), n = Math.round(c.s.goals * p); c.g.visible = p > .001; if (!c.g.visible) return; c.g.position.x = X + shift; c.o.material[1] = c.o.material[free ? 0 : 3]; const y = c.h * p; c.o.position.y = y - c.h / 2; c.p.position.set(0, y + c.ih / 2 - .02, 0); c.p.scale.y = 1; c.sh.material.opacity = .55 * p; c.pm.color.setScalar(.96);
         if (n === c.last) return; c.last = n; const x = c.t.ctx, { cw, ch } = c; x.fillStyle = i ? '#1457b8' : '#c81d2c'; x.fillRect(0, 0, cw, ch); x.fillStyle = 'rgba(255,255,255,.10)'; for (let j = 0; j < c.s.goals; j++) x.fillRect(0, ch - 1.2 * cw / 5.1 * .5 - (j + 1) * k * cw / 5.1, cw, 2); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = F(236); x.fillText(String(n), cw / 2, 192); fit(x, c.s.name, 100, cw - 30, cw / 2, 290); c.t.needsUpdate = true;
       });
     });
