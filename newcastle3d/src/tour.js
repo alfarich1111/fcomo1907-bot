@@ -47,7 +47,7 @@ export const KEYS = [
   P(96.2, -76, 32, 88, 944, -46, 50), P(98.2, -196, 44, 164, 957, -27, 50), P(100.3, -366, 34, 208, 968, -13, 50), P(108.5, -410, 34, 218, 969, -12, 50),
 ];
 export const DURATION = 107.5;
-// start of every board's animation; the song (113 bpm) enters in full at 9.0, turns at 34.5 and 94, and drops at 100.3, when "2027" is complete
+// start of every board's animation; the song (120 bpm) gets its beat at 8.3, its choruses at 38.3 and 82.3, goes quiet at 92.3 and drops at 100.3, when "2027" is complete
 export const STARTS = [9.0, 18.6, 27.2, 34.6, 44.8, 55.4, 93.9];
 export const CH = [61.6, 71.5, 79.9, 88.3];
 export const LABELS = [[9.2, 15.8], [18.0, 25.4], [27.0, 33.4], [35.0, 44.0], [46.0, 53.4], [55.8, 61.6], [63.9, 69.9], [72.0, 78.9], [81.2, 87.3], [88.8, 93.7]];

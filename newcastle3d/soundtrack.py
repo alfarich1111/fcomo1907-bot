@@ -114,22 +114,26 @@ L = int(2.8 * SR); q = np.arange(L) / SR
 ir = np.stack([filt(rng.normal(size=L), "bandpass", [180, 6500]) for _ in range(2)], 1) * (np.exp(-q * 2.3) * np.minimum(1, q / .018))[:, None]
 ir /= np.sqrt((ir ** 2).sum(0))
 mix = filt(dry + np.stack([fftconvolve(wet[:, c], ir[:, c])[:N] for c in (0, 1)], 1) * .75, "highpass", 34)
-song = wavfile.read(sys.argv[2])[1] / 32768 * 10 ** (-7.9 / 20)
-# 113 bpm, first beat at 0.11 s. Beat 16, where the song comes in, falls on the first board (9.0), beat 176 on the start of the finale.
-# There it jumps to beat 288, the quiet run-up, so that the drop of beat 300 meets the finished "2027" (100.3). Beat 368 is the end: it joins beat 0.
-A, CUT, B, ZERO, END, X = -.38, 93.94, 153.03, .095, 195.49, int(.012 * SR)
+song = wavfile.read(sys.argv[2])[1] / 32768 * 10 ** (3.6 / 20)
+# 120 bpm, a bar is 2 s. The song's quiet opening goes with the river; its beat (14.48 s) comes in at 8.3, when the camera drops into the bowl.
+# At 92.3 it jumps from bar 42 to bar 71 (both F), the quiet run-up, so that the drop of bar 75 meets the finished "2027" (100.3).
+# Bar 96 is the end: from there the free walk goes back to bar 0. All joins lie 15 ms before a beat.
+A, CUT, B, ZERO, END, X = 6.18, 92.285, 156.465, 14.465, 206.465, int(.012 * SR)
 at = lambda s: int(round(s * SR))
 bed, up = np.zeros((N, 2)), np.sin(np.linspace(0, np.pi / 2, 2 * X))[:, None]
-i, a, b = at(CUT), at(-A), at(B)
-bed[a:i + X] = song[:i + X - a]; bed[i - X:i + X] *= up[::-1]
+i, a, b = at(CUT), at(A), at(B)
+song[:at(ZERO)] *= np.interp(np.arange(at(ZERO)) / SR, [0, ZERO - .9, ZERO - .05], 10 ** (np.array([6.5, 6.5, 0]) / 20))[:, None]
+bed[:i + X] = song[a:a + i + X]; bed[:int(.25 * SR)] *= np.linspace(0, 1, int(.25 * SR))[:, None]; bed[i - X:i + X] *= up[::-1]
+last = song[a + i - at(.5):a + i] * np.sin(np.linspace(0, np.pi, at(.5)))[:, None]     # the voice that is cut off rings out in the room
+ring = np.stack([fftconvolve(last[:, c], ir[:, c]) for c in (0, 1)], 1); bed[i - at(.5):i - at(.5) + len(ring)] += .42 * ring[:N - i + at(.5)]
 tail = song[b - X:b - X + N - i + X].copy(); tail[:2 * X] *= up; bed[i - X:] += tail
 mix += .5 * filt(mix, "highpass", 900, 1)
 mix = bed + mix * (.052 / np.sqrt((mix[9 * SR:62 * SR] ** 2).mean()))
 soft = lambda v: np.where(np.abs(v) < .7, v, np.sign(v) * (.7 + .16 * np.tanh((np.abs(v) - .7) / .16)))
 out = lambda p, v: wavfile.write(p, SR, (soft(v) * 32767).astype(np.int16))
 e, z, end = b + N - i, at(ZERO), at(END)                                # where the song stands when the film ends
-seam = song[end - X:end + X] * up[::-1] + song[z - X:z + X] * up
-out(sys.argv[3], np.concatenate([mix, song[e:end - X], seam, song[z + X:e]]))
+start = song[z - X:e].copy(); start[:2 * X] *= up; echo = song[end - X:]; start[:len(echo)] += echo     # the last chord dies away under the new beginning
+out(sys.argv[3], np.concatenate([mix, song[e:end - X], start]))
 mix[-int(1.9 * SR):] *= np.cos(np.linspace(0, np.pi / 2, int(1.9 * SR)))[:, None]
 out(sys.argv[1], mix)
 print("song joined at", CUT, "free walk loops from", DUR)

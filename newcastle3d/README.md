@@ -15,7 +15,7 @@ node build.mjs <node_modules>                     # dist/video.html va dist/inde
 node shot.mjs <papka> 1080 1350 13 24             # tekshirish uchun alohida kadrlar
 node render.mjs <papka> 0 4                       # film kadrlari, 0..3 qismlarni parallel hisoblash mumkin
 node credit.mjs credit.png                        # filmning oxiridagi xarita mualliflari yozuvi
-python soundtrack.py film.wav song.wav page.wav   # qo‘shiq (113 bpm) va stadion tovushlari; qo‘shiqning o‘zi repoga qo‘yilmaydi
+python soundtrack.py film.wav song.wav page.wav   # qo‘shiq (120 bpm) va stadion tovushlari; qo‘shiqning o‘zi repoga qo‘yilmaydi
 node site.mjs <manzil> <rasm>                     # dist/site: oddiy sayt uchun sahifa, havola rasmi bilan
 ```
 

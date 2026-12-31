@@ -35,7 +35,7 @@ let night = true, k = 1, show = 0; // free walk: time of day, age of the firewor
 const aria = (id, s) => $(id).setAttribute('aria-label', s), chips = (list, act) => $('stops').replaceChildren(...list.map((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.id = `stop-${i + 1}`; b.textContent = n; b.onclick = () => act(i); return b; }));
 
 // ---- sound: the film mix up to the end of the flight, after it the whole song in a circle
-const track = $('track'), END = DURATION, LEAD = .38, CUT = 93.94, B = 153.03, ZERO = .095, SONG = 195.49, OUT = END - CUT + B; // the same numbers as in soundtrack.py
+const track = $('track'), END = DURATION, LEAD = -6.18, CUT = 92.285, B = 156.465, ZERO = 14.465, SONG = 206.465, OUT = END - CUT + B; // the same numbers as in soundtrack.py
 const songAt = (s) => (s < CUT ? Math.max(ZERO, s - LEAD) : s - CUT + B), loopAt = (s) => (s >= OUT ? END + s - OUT : END + SONG - OUT + s - ZERO);
 const loaded = fetch('track.mp3').then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { track.src = URL.createObjectURL(b); }).catch(() => { track.src = 'track.mp3'; }).then(() => new Promise((r) => { track.addEventListener('canplaythrough', r, { once: true }); track.addEventListener('error', r, { once: true }); track.load(); }));
 let blocked = false; // browsers may keep the sound off until the first touch
