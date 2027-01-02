@@ -1,0 +1,30 @@
+// node mu_lineup/make.mjs <match.json> <folder with portraits, crests and font> <out.png>: Manchester United's starting XI, 2160×2700.
+// Portraits: resources.premierleague.com/premierleague25/photos/players/500x500/<code>.png
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [mf, dir, out] = process.argv.slice(2), M = JSON.parse(fs.readFileSync(mf)), b64 = (f, t) => `data:${t};base64,${fs.readFileSync(path.join(dir, f)).toString('base64')}`, svg = (f) => b64(f, 'image/svg+xml');
+const C = { united: svg('t1.svg'), brighton: svg('t36.svg') }, W = 205, H = 210, at = (x, y, s, t = '', k = '') => `<div class="a ${k}" style="left:${x}px;top:${y}px;${s}">${t}</div>`;
+const rows = [[52, [437]], [312, [15, 296, 579, 860]], [570, [258, 617]], [830, [126, 437, 749]], [1090, [437]]];
+const css = `@font-face{font-family:A;font-weight:100 900;font-stretch:50% 150%;src:url(${b64('anybody.woff2', 'font/woff2')})}*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;background:#7d0008;color:#fff;font-family:A;font-stretch:150%;font-weight:800;line-height:1}.a{position:absolute;white-space:nowrap}
+.card{width:${W}px;height:${H}px;background:radial-gradient(90% 80% at 50% 42%,#f01a22 0,#b3040f 55%,#5d0007 100%);box-shadow:0 10px 26px rgba(20,0,2,.45)}
+.card:after{content:"";position:absolute;inset:0;border:1.5px solid rgba(255,255,255,.72)}.pic{position:absolute;left:0;bottom:0;width:${W}px;height:${H + 24}px;overflow:hidden}
+.pic img{position:absolute;left:${(W - 232) / 2}px;top:2px;width:232px;filter:contrast(1.07) saturate(1.06) drop-shadow(0 0 7px rgba(255,70,60,.75))}
+.nm{position:absolute;left:0;bottom:6px;width:100%;height:27px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 17%,#fff 83%,rgba(255,255,255,0));color:#1a0002;font-size:17.5px;display:flex;align-items:center;justify-content:center;z-index:2}
+.cap{position:absolute;right:0;top:0;width:32px;height:32px;background:#fbe122;color:#000;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2}
+.no{position:absolute;left:9px;top:11px;font-size:29px;font-weight:900;font-stretch:108%;z-index:2;text-shadow:0 2px 8px rgba(60,0,4,.7)}`;
+// facets of the background: black and red planes with a thin yellow edge, and a pitch drawn underneath
+const bg = `<svg class="a" style="left:0;top:0" width="1080" height="1350" viewBox="0 0 1080 1350"><defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8020d"/><stop offset=".5" stop-color="#8f0009"/><stop offset="1" stop-color="#3a0004"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2141f"/><stop offset="1" stop-color="#a6020c"/></linearGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c0a0b"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="g" cx=".5" cy=".36" r=".55"><stop offset="0" stop-color="#ff2a30" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a30" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1350" fill="url(#m)"/><rect width="1080" height="1350" fill="url(#g)"/>
+<path d="M0 148 88 285V812L0 690Z" fill="url(#r)"/><path d="M0 690 88 812V1350H0Z" fill="url(#k)"/><path d="M88 812 388 1250V1350H88Z" fill="url(#r)"/>
+<path d="M692 0H992V628L692 194Z" fill="url(#r)"/><path d="M992 0H1080V756L992 628Z" fill="url(#k)"/><path d="M992 628 1080 756V1200L992 1066Z" fill="url(#r)"/><path d="M992 1066 1080 1200V1350H992Z" fill="#1b0203" opacity=".75"/>
+<g fill="none" stroke="#fbe122" stroke-width="3"><path d="M0 690 388 1250V1350"/><path d="M692 0V194L1080 756"/></g>
+<g fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2.5"><rect x="200" y="130" width="680" height="1080"/><path d="M200 670H880"/><circle cx="540" cy="670" r="100"/><path d="M360 130V290H720V130M360 1210V1050H720V1210M450 130V190H630V130M450 1210V1150H630V1210"/></g></svg>`;
+let h = bg;
+M.xi.forEach((r, i) => r.forEach(([c, n, t, cap], j) => { h += at(rows[i][1][j], rows[i][0], '', `<div class="pic"><img src="${b64(`ph/${c}.png`, 'image/png')}"></div><div class="no">${n}</div><div class="nm">${t}</div>${cap ? '<div class="cap">C</div>' : ''}`, 'card'); }));
+const fit = (y, z, w, t, k = '') => at(72, y, `font-size:${z}px;font-weight:${w};${k}`, t, 'fit'); // these three lines share one width
+h += fit(44, 15, 600, M.date) + fit(65, 23, 900, 'STARTING') + fit(86, 124, 900, 'XI', 'letter-spacing:-4px;line-height:.86');
+h += `<img class="a" src="${C[M.home]}" style="left:280px;top:50px;width:62px;height:62px;object-fit:contain"><img class="a" src="${C[M.away]}" style="left:280px;top:126px;width:62px;height:62px;object-fit:contain">`;
+h += at(700, 70, 'width:340px;text-align:center;font-size:30px;font-weight:900', 'SUBSTITUTES') + at(700, 108, 'width:340px;text-align:center;font-size:16.5px;font-weight:700;line-height:1.34', M.subs.join('<br>'));
+h += `<img class="a" src="${svg('pl.svg')}" style="left:26px;top:1252px;height:62px;filter:brightness(0) invert(1)"><img class="a" src="${C.united}" style="left:968px;top:1224px;width:88px">`;
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 }); await p.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style><body>${h}</body>`);
+await p.evaluate(() => Promise.all([document.fonts.load('900 40px A'), document.fonts.load('600 16px A'), ...[...document.images].map((i) => i.decode())])); await p.evaluate(() => { for (const e of document.querySelectorAll('.fit')) { const r = document.createRange(); r.selectNodeContents(e); const w = r.getBoundingClientRect().width + (parseFloat(getComputedStyle(e).letterSpacing) || 0); e.style.transformOrigin = '0 0'; e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * 190 / w + 'px'; } }); await p.screenshot({ path: out }); await b.close();

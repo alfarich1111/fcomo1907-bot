@@ -1,0 +1,12 @@
+{
+  "date": "2 JANUARY 2027",
+  "home": "brighton", "away": "united",
+  "xi": [
+    [["465247", 1, "LAMMENS"]],
+    [["216051", 2, "DALOT"], ["221820", 6, "MARTÍNEZ"], ["95658", 5, "MAGUIRE"], ["230001", 3, "MAZRAOUI"]],
+    [["516895", 37, "MAINOO"], ["166989", 18, "TIELEMANS"]],
+    [["596777", 13, "DORGU"], ["141746", 8, "FERNANDES", "C"], ["446008", 19, "MBEUMO"]],
+    [["176297", 9, "RASHFORD"]]
+  ],
+  "subs": ["DARLOW, HEATON, AMASS,", "ARMER, FLETCHER, AMAD,", "LACEY, MUSA, ZIRKZEE"]
+}
